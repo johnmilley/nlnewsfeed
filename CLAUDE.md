@@ -40,6 +40,14 @@ There are no tests.
 **Backfill** (`backfill.py`): one-off / manual tool to seed the archive with historical
 articles from site sitemaps and Wayback Machine snapshots. Not run by CI. `python backfill.py --list`.
 
+**Full-text archive** (`archive.py`, `.github/workflows/archive.yml`): an hourly, separate
+workflow reads `data/articles.json`. It fetches each new article from the last 3 days
+(not podcasts), extracts the text with trafilatura, and saves the lead image as an 800px WebP.
+Results are pushed to the **private** repo `johnmilley/nlnewsfeed-archive`
+(`articles/YYYY/MM.jsonl`, `images/YYYY/MM/<id>.webp`) using the `ARCHIVE_DEPLOY_KEY` secret.
+Article text must never be committed to this public repo or served by the site. Run it locally with
+`pip install -r requirements-archive.txt && python archive.py --archive-dir ../nlnewsfeed-archive`.
+
 **Adding a news source**: add an entry to `sources.json` with `name`, `slug`, `feed_url`
 (or `scrape_url` / `api_url` for the special cases), and a `type`
 (`news`, `blog`, `podcast`, `government`, `institution`, `municipal`). Place a matching

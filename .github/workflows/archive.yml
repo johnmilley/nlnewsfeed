@@ -1,0 +1,57 @@
+name: Archive Full Text
+
+# Fetches the full text and lead image of new articles and pushes them to the
+# private archive repo. Kept separate from the site build so a failure here
+# never blocks deployment, and so article text never enters this public repo.
+
+on:
+  schedule:
+    - cron: '44 * * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Archive articles published in the last N days'
+        default: '3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: archive
+  cancel-in-progress: false
+
+env:
+  ARCHIVE_REPO: johnmilley/nlnewsfeed-archive
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ARCHIVE_REPO }}
+          ssh-key: ${{ secrets.ARCHIVE_DEPLOY_KEY }}
+          path: archive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-archive.txt
+
+      - name: Archive new articles
+        run: python archive.py --archive-dir archive --days "${{ inputs.days || '3' }}"
+
+      - name: Push to archive repo
+        working-directory: archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Archive $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
