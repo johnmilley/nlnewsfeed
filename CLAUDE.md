@@ -52,7 +52,7 @@ Article text must never be committed to this public repo or served by the site. 
 (or `scrape_url` / `api_url` for the special cases), and a `type`
 (`news`, `blog`, `podcast`, `government`, `institution`, `municipal`). Place a matching
 logo at `static/logos/<slug>.png`. `type` drives grouping in the source picker; only
-`news` sources are enabled by default in the UI.
+`news` sources are enabled by default in the UI, unless the entry sets `"default": false`.
 
 **Frontend** (`templates/index.html`, `templates/search.html`): self-contained — inline JS
 handles dark/light theme toggle (localStorage), visited-link tracking (localStorage, capped

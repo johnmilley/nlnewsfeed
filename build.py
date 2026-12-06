@@ -167,6 +167,10 @@ def fetch_articles(sources, cached_links=None):
             continue
 
         for entry in feed.entries:
+            # WordPress lists password-protected posts that readers can't open.
+            if entry.get("title", "").startswith("Protected:"):
+                continue
+
             published = None
             if hasattr(entry, "published"):
                 try:

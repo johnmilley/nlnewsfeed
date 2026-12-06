@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>a good feed of news</title>
-  <meta name="description" content="Newfoundland & Labrador news from CBC, NTV, VOCM, SaltWire, The Independent, and Shoreline — all in one feed, updated every 15 minutes.">
+  <meta name="description" content="Newfoundland & Labrador news from CBC, NTV, VOCM, SaltWire, The Independent, and more — all in one feed, updated every 15 minutes.">
   <meta property="og:title" content="a good feed of news">
-  <meta property="og:description" content="Newfoundland & Labrador news from CBC, NTV, VOCM, SaltWire, The Independent, and Shoreline — all in one feed.">
+  <meta property="og:description" content="Newfoundland & Labrador news from CBC, NTV, VOCM, SaltWire, The Independent, and more — all in one feed.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="icons/icon-512.png">
   <meta name="twitter:card" content="summary">
@@ -112,6 +112,7 @@
     (function() {
       var root = document.documentElement;
       var allSlugs = [{% for source in sources %}'{{ source.slug }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+      var defaultSlugs = [{% for source in sources %}{% if source.type == 'news' and source.default != false %}'{{ source.slug }}', {% endif %}{% endfor %}];
       var newsSlugs = [{% for source in sources %}{% if source.type == 'news' %}'{{ source.slug }}', {% endif %}{% endfor %}];
       var blogSlugs = [{% for source in sources %}{% if source.type == 'blog' %}'{{ source.slug }}', {% endif %}{% endfor %}];
       var podcastSlugs = [{% for source in sources %}{% if source.type == 'podcast' %}'{{ source.slug }}', {% endif %}{% endfor %}];
@@ -146,7 +147,7 @@
 
       // --- Enabled sources ---
       var stored = localStorage.getItem('enabledSources');
-      var enabledSources = stored ? JSON.parse(stored) : newsSlugs.slice();
+      var enabledSources = stored ? JSON.parse(stored) : defaultSlugs.slice();
       var sourceNames = {};
       var sourceTypes = {};
       {% for source in sources %}sourceNames['{{ source.slug }}'] = {{ source.name | tojson }};
