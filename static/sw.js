@@ -1,4 +1,4 @@
-var CACHE = 'goodfeed-v2';
+var CACHE = 'goodfeed-v3';
 // Relative to this file, because the site is served from a subpath on GitHub Pages.
 var PRECACHE = ['./', 'search.html', 'style.css', 'manifest.json'];
 
@@ -29,8 +29,8 @@ self.addEventListener('fetch', function(e) {
   // Leave third-party requests (such as the weather API) to the browser.
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  if (e.request.destination === 'image') {
-    // Logos and icons rarely change, so cached copies are used first.
+  if (e.request.destination === 'image' || e.request.destination === 'font') {
+    // Logos, icons, and fonts rarely change, so cached copies are used first.
     e.respondWith(
       caches.match(e.request).then(function(cached) {
         return cached || fetch(e.request).then(function(resp) {

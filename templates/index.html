@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A Good Feed of NL News</title>
+  <title>a good feed of news</title>
   <meta name="description" content="Newfoundland & Labrador news from CBC, NTV, VOCM, SaltWire, The Independent, and Shoreline — all in one feed, updated every 15 minutes.">
-  <meta property="og:title" content="A Good Feed of NL News">
+  <meta property="og:title" content="a good feed of news">
   <meta property="og:description" content="Newfoundland & Labrador news from CBC, NTV, VOCM, SaltWire, The Independent, and Shoreline — all in one feed.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="icons/icon-512.png">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="A Good Feed of NL News">
+  <meta name="twitter:title" content="a good feed of news">
   <meta name="twitter:description" content="NL news from every source, in one feed. Updated every 15 minutes.">
+  <link rel="preload" href="fonts/unifraktur-maguntia.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v={{ css_hash }}">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="NL News Feed">
@@ -36,29 +38,32 @@
 <body>
   <a class="skip-link" href="#feed">Skip to feed</a>
 
-  <div class="sticky-header">
-  <div class="top-bar">
-    <span id="weather-boxes" class="top-bar-weather"></span>
-    <span id="nl-time" class="top-bar-item"></span>
-  </div>
-
-  <header>
-    <h1><a href="#" style="text-decoration:none;color:inherit"><span class="brand-sub">A&nbsp;</span><span class="brand-main">GOOD FEED</span> <span class="brand-sub">of NL news</span></a></h1>
-    <div class="header-toggles">
-      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode"><svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-      <span class="settings-wrap">
-        <button id="settings-toggle" class="settings-toggle" aria-label="Sources"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.902 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291a1.873 1.873 0 0 0-1.116-2.693l-.318-.094c-.835-.246-.835-1.428 0-1.674l.319-.094a1.873 1.873 0 0 0 1.115-2.692l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.116l.094-.318z"/></svg></button>
-      </span>
+  <header class="masthead">
+    <div class="masthead-bar">
+      <a class="icon-btn" href="search.html" aria-label="Search archive" title="Search archive"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></a>
+      <div class="header-toggles">
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+        <span class="settings-wrap">
+          <button id="settings-toggle" class="icon-btn" aria-label="Choose sources" title="Choose sources" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.902 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291a1.873 1.873 0 0 0-1.116-2.693l-.318-.094c-.835-.246-.835-1.428 0-1.674l.319-.094a1.873 1.873 0 0 0 1.115-2.692l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.116l.094-.318z"/></svg></button>
+        </span>
+      </div>
+    </div>
+    <h1 class="brand"><a href="./">a good feed of news</a></h1>
+    <div class="dateline">
+      <span class="dateline-date"><span id="nl-date">{{ today_label }}</span> <span class="dateline-sep" aria-hidden="true">&middot;</span> <span id="nl-time"></span></span>
+      <span id="weather-boxes" class="weather-strip" aria-live="polite"></span>
     </div>
   </header>
-  </div>
 
   <nav class="filters" aria-label="Filter by source">
-    <button class="filter-btn" data-source="all" aria-pressed="true"><span class="filter-text">All</span></button>
+    <div class="filters-inner">
     {% for source in sources %}
     <button class="filter-btn" data-source="{{ source.slug }}" aria-pressed="false"><img class="filter-logo" src="logos/{{ source.slug }}.png" alt="" aria-hidden="true"> <span class="filter-text">{{ source.name }}</span></button>
     {% endfor %}
+    </div>
   </nav>
+
+  <p id="empty-state" class="empty-state" hidden>Add feeds by clicking the gear.</p>
 
   <main id="feed" role="feed" aria-label="News articles">
     {% for date_label, group in articles_by_date %}
@@ -76,7 +81,7 @@
   </main>
 
   <footer>
-    <p><a href="search.html">Search archive</a></p>
+    <p><a href="search.html">Search the archive</a></p>
     <p>NL news outlet? <a href="https://github.com/johnmilley/nlnewsfeed/issues/new?template=add-outlet.yml">Request to be added</a></p>
     <details class="install-guide">
       <summary>Install as app</summary>
@@ -151,13 +156,20 @@
       var settingsToggle = document.getElementById('settings-toggle');
       var settingsWrap = settingsToggle.parentElement;
 
+      function setPickerOpen(open) {
+        settingsToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        updateEmptyState();
+      }
+
       function showSourcePicker() {
         var existing = document.getElementById('source-picker');
-        if (existing) { existing.remove(); return; }
+        if (existing) { closeSourcePicker(); return; }
 
         var picker = document.createElement('div');
         picker.id = 'source-picker';
-        picker.className = 'weather-picker';
+        picker.className = 'weather-picker source-picker';
+        picker.setAttribute('role', 'dialog');
+        picker.setAttribute('aria-label', 'Choose sources');
 
         var minimalBtn = document.createElement('button');
         minimalBtn.className = 'source-pick-btn';
@@ -272,15 +284,26 @@
 
         renderSourceList();
         settingsWrap.appendChild(picker);
+        setPickerOpen(true);
 
-        function closePicker(e) {
-          if (!picker.contains(e.target) && e.target !== settingsToggle && !settingsToggle.contains(e.target)) {
-            picker.remove();
-            document.removeEventListener('click', closePicker);
-          }
+        function onOutsideClick(e) {
+          if (!picker.contains(e.target) && !settingsToggle.contains(e.target)) closeSourcePicker();
         }
-        setTimeout(function() { document.addEventListener('click', closePicker); }, 0);
+        function onKey(e) {
+          if (e.key === 'Escape') { closeSourcePicker(); settingsToggle.focus(); }
+        }
+        closeSourcePicker = function() {
+          picker.remove();
+          document.removeEventListener('click', onOutsideClick);
+          document.removeEventListener('keydown', onKey);
+          closeSourcePicker = function() {};
+          setPickerOpen(false);
+        };
+        setTimeout(function() { document.addEventListener('click', onOutsideClick); }, 0);
+        document.addEventListener('keydown', onKey);
       }
+
+      var closeSourcePicker = function() {};
 
       settingsToggle.addEventListener('click', showSourcePicker);
 
@@ -304,11 +327,33 @@
       var buttons = document.querySelectorAll('.filter-btn');
       var articles = document.querySelectorAll('.article-row');
       var dateHeaders = document.querySelectorAll('.date-header');
+      var filterNav = document.querySelector('.filters');
+      var emptyState = document.getElementById('empty-state');
       var viewMode = 'all';
 
       function isEnabled(slug) { return enabledSources.indexOf(slug) !== -1; }
 
+      // With no sources chosen, point the reader to the gear.
+      function updateEmptyState() {
+        var none = enabledSources.length === 0;
+        var anyVisible = false;
+        for (var i = 0; i < articles.length; i++) {
+          if (articles[i].style.display !== 'none') { anyVisible = true; break; }
+        }
+        if (none) {
+          emptyState.textContent = 'Add feeds by clicking the gear.';
+        } else if (!anyVisible) {
+          emptyState.textContent = 'No stories from your feeds in the past week.';
+        }
+        emptyState.hidden = !none && anyVisible;
+        filterNav.hidden = none;
+        var pickerOpen = settingsToggle.getAttribute('aria-expanded') === 'true';
+        settingsToggle.classList.toggle('attention', none && !pickerOpen);
+      }
+
       function applyFilters() {
+        // A source turned off in the picker can no longer be the one shown alone.
+        if (viewMode !== 'all' && !isEnabled(viewMode)) viewMode = 'all';
         articles.forEach(function(article) {
           var src = article.getAttribute('data-source');
           var show = viewMode === 'all' ? isEnabled(src) : src === viewMode;
@@ -326,21 +371,22 @@
           group.style.display = hasVisible ? '' : 'none';
         });
 
+        // Every enabled source shows as pressed until one is picked; pick it again to see all.
         buttons.forEach(function(b) {
           var s = b.getAttribute('data-source');
-          if (viewMode === 'all') {
-            b.setAttribute('aria-pressed', s === 'all' || isEnabled(s) ? 'true' : 'false');
-          } else {
-            b.setAttribute('aria-pressed', s === viewMode ? 'true' : 'false');
-          }
-          if (s !== 'all') b.style.display = isEnabled(s) ? '' : 'none';
+          b.setAttribute('aria-pressed', viewMode === 'all' ? (isEnabled(s) ? 'true' : 'false') : (s === viewMode ? 'true' : 'false'));
+          b.classList.toggle('dimmed', viewMode !== 'all' && s !== viewMode);
+          b.classList.toggle('active', s === viewMode);
+          b.style.display = isEnabled(s) ? '' : 'none';
         });
+
+        updateEmptyState();
       }
 
       buttons.forEach(function(btn) {
         btn.addEventListener('click', function() {
           var src = btn.getAttribute('data-source');
-          viewMode = (src === viewMode || src === 'all') ? 'all' : src;
+          viewMode = src === viewMode ? 'all' : src;
           applyFilters();
         });
       });
@@ -355,41 +401,39 @@
     // --- NL time and weather ---
     (function() {
       var timeEl = document.getElementById('nl-time');
+      var dateEl = document.getElementById('nl-date');
       var weatherEl = document.getElementById('weather-boxes');
 
       function updateTime() {
-        var now = new Date().toLocaleString('en-CA', {
-          timeZone: 'America/St_Johns',
-          hour: 'numeric', minute: '2-digit', hour12: true
+        var now = new Date();
+        timeEl.textContent = now.toLocaleString('en-CA', {
+          timeZone: 'America/St_Johns', hour: 'numeric', minute: '2-digit', hour12: true
+        }).replace('a.m.', 'am').replace('p.m.', 'pm');
+        dateEl.textContent = now.toLocaleDateString('en-US', {
+          timeZone: 'America/St_Johns', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
         });
-        timeEl.textContent = now + ' NT';
       }
       updateTime();
       setInterval(updateTime, 30000);
 
-      var WMO_ICON = {
-        0:'\u2600\uFE0F',1:'\uD83C\uDF24',2:'\u26C5',3:'\u2601\uFE0F',
-        45:'\uD83C\uDF2B',48:'\uD83C\uDF2B',
-        51:'\uD83C\uDF26',53:'\uD83C\uDF26',55:'\uD83C\uDF26',
-        56:'\uD83C\uDF27\u2744',57:'\uD83C\uDF27\u2744',
-        61:'\uD83C\uDF27',63:'\uD83C\uDF27',65:'\uD83C\uDF27',
-        66:'\uD83C\uDF27\u2744',67:'\uD83C\uDF27\u2744',
-        71:'\uD83C\uDF28',73:'\uD83C\uDF28',75:'\uD83C\uDF28',77:'\uD83C\uDF28',
-        80:'\uD83C\uDF26',81:'\uD83C\uDF27',82:'\uD83C\uDF27',
-        85:'\uD83C\uDF28',86:'\uD83C\uDF28',
-        95:'\u26C8',96:'\u26C8',99:'\u26C8'
-      };
+      // WMO weather codes, as open-meteo reports them.
       var WMO_TEXT = {
-        0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',
-        45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',
+        0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',
+        45:'Fog',48:'Freezing fog',51:'Drizzle',53:'Drizzle',55:'Heavy drizzle',
         56:'Freezing drizzle',57:'Freezing drizzle',
         61:'Light rain',63:'Rain',65:'Heavy rain',
         66:'Freezing rain',67:'Freezing rain',
         71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',
-        80:'Light showers',81:'Showers',82:'Heavy showers',
-        85:'Snow showers',86:'Heavy snow showers',
+        80:'Showers',81:'Showers',82:'Heavy showers',
+        85:'Flurries',86:'Snow squalls',
         95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'
       };
+
+      // Temperatures use a true minus sign, and never show "-0".
+      function deg(t) {
+        var n = Math.round(t);
+        return (n < 0 ? '−' + (-n) : String(n === 0 ? 0 : n)) + '°';
+      }
 
       var ALL_CITIES = [
         {name:"Admiral's Beach", lat:46.88, lon:-53.59},
@@ -541,7 +585,6 @@
         {name:"Natuashish", lat:55.91, lon:-61.18},
         {name:"New-Wes-Valley", lat:49.10, lon:-53.60},
         {name:"Nipper's Harbour", lat:49.80, lon:-55.83},
-        {name:"Nippers Harbour", lat:49.80, lon:-55.83},
         {name:"Norman's Cove", lat:47.73, lon:-53.75},
         {name:"Norris Arm", lat:49.10, lon:-55.20},
         {name:"Norris Point", lat:49.48, lon:-57.88},
@@ -615,7 +658,6 @@
         {name:"Traytown", lat:48.75, lon:-54.02},
         {name:"Trepassey", lat:46.73, lon:-53.37},
         {name:"Trinity", lat:48.37, lon:-53.36},
-        {name:"Trinity (Trinity Bay)", lat:48.37, lon:-53.36},
         {name:"Triton", lat:49.52, lon:-55.62},
         {name:"Trout River", lat:49.48, lon:-58.13},
         {name:"Twillingate", lat:49.65, lon:-54.77},
@@ -634,124 +676,231 @@
       ];
 
       var DEFAULTS = ["Corner Brook"];
+      var CACHE_KEY = 'weatherCache';
+      var MAX_AGE = 15 * 60 * 1000;
+      var byName = {};
+      ALL_CITIES.forEach(function(c) { byName[c.name] = c; });
+
       var stored = localStorage.getItem('weatherCities');
-      var selected = stored ? JSON.parse(stored) : DEFAULTS;
+      // Keep the order the reader picked, and drop towns no longer in the list.
+      var selected = (stored ? JSON.parse(stored) : DEFAULTS).filter(function(n, i, arr) {
+        return byName[n] && arr.indexOf(n) === i;
+      });
 
       function save() {
         localStorage.setItem('weatherCities', JSON.stringify(selected));
       }
 
-      function getSelected() {
-        return ALL_CITIES.filter(function(c) {
-          return selected.indexOf(c.name) !== -1;
-        });
+      function readCache() {
+        try {
+          var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+          return c && c.key === selected.join('|') ? c : null;
+        } catch (e) { return null; }
       }
 
-      function fetchAndRender() {
-        var cities = getSelected();
-        if (cities.length === 0) {
-          weatherEl.innerHTML = '<button class="weather-add" title="Add a location">+</button>';
-          weatherEl.querySelector('.weather-add').addEventListener('click', showPicker);
+      function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function addButton(label) {
+        var btn = el('button', 'weather-add', label);
+        btn.type = 'button';
+        btn.setAttribute('aria-label', 'Choose weather locations');
+        btn.addEventListener('click', showPicker);
+        return btn;
+      }
+
+      function render(cache, failed) {
+        weatherEl.innerHTML = '';
+        if (!selected.length) {
+          weatherEl.appendChild(addButton('+ Add weather'));
           return;
         }
-
-        var params = cities.map(function(c) {
-          return 'latitude=' + c.lat + '&longitude=' + c.lon;
+        if (!cache) {
+          weatherEl.appendChild(el('span', 'weather-note', failed ? 'Weather unavailable' : 'Loading weather…'));
+          weatherEl.appendChild(addButton('+'));
+          return;
+        }
+        cache.items.forEach(function(w) {
+          var a = el('a', 'weather-box');
+          a.href = 'https://weather.gc.ca/en/location/index.html?coords=' + w.lat + ',' + w.lon;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          var cond = WMO_TEXT[w.code] || '';
+          var details = w.name + ': ' + deg(w.temp) + ' ' + cond +
+            '\nFeels like ' + deg(w.feels) +
+            '\nHigh ' + deg(w.hi) + ', low ' + deg(w.lo) +
+            '\nWind ' + Math.round(w.wind) + ' km/h, gusts ' + Math.round(w.gust) + ' km/h' +
+            '\nForecast from Environment Canada';
+          a.title = details;
+          a.setAttribute('aria-label', details.replace(/\n/g, '. '));
+          a.appendChild(el('span', 'weather-city', w.name));
+          a.appendChild(el('span', 'weather-temp', deg(w.temp)));
+          a.appendChild(el('span', 'weather-cond', cond));
+          // Feels-like only earns space when wind chill or humidex makes a real difference.
+          if (Math.abs(w.feels - w.temp) >= 3) a.appendChild(el('span', 'weather-feels', 'feels ' + deg(w.feels)));
+          weatherEl.appendChild(a);
         });
-        var url = 'https://api.open-meteo.com/v1/forecast?' +
-          params.join('&') +
-          '&current=temperature_2m,weather_code&temperature_unit=celsius&timezone=America/St_Johns';
+        if (failed) weatherEl.appendChild(el('span', 'weather-note', 'offline'));
+        weatherEl.appendChild(addButton('+'));
+      }
 
-        fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+      var inFlight = false;
+      function refresh(force) {
+        var cache = readCache();
+        render(cache, false);
+        if (!selected.length || inFlight) return;
+        if (!force && cache && Date.now() - cache.time < MAX_AGE) return;
+
+        var cities = selected.map(function(n) { return byName[n]; });
+        var url = 'https://api.open-meteo.com/v1/forecast' +
+          '?latitude=' + cities.map(function(c) { return c.lat; }).join(',') +
+          '&longitude=' + cities.map(function(c) { return c.lon; }).join(',') +
+          '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m' +
+          '&daily=temperature_2m_max,temperature_2m_min&forecast_days=1' +
+          '&wind_speed_unit=kmh&timezone=America%2FSt_Johns';
+        var key = selected.join('|');
+
+        inFlight = true;
+        fetch(url).then(function(r) {
+          if (!r.ok) throw new Error('weather ' + r.status);
+          return r.json();
+        }).then(function(data) {
           var results = Array.isArray(data) ? data : [data];
-          var html = '';
-          for (var i = 0; i < results.length; i++) {
-            var c = results[i].current;
-            var temp = Math.round(c.temperature_2m);
-            var icon = WMO_ICON[c.weather_code] || '';
-            var title = cities[i].name + ': ' + temp + '\u00B0C ' + (WMO_TEXT[c.weather_code] || '');
-            var wxUrl = 'https://weather.gc.ca/en/location/index.html?coords=' + cities[i].lat + ',' + cities[i].lon;
-            html += '<span class="weather-box-wrap">' +
-              '<a class="weather-box" href="' + wxUrl + '" target="_blank" rel="noopener" title="' + title + '">' +
-              '<strong>' + cities[i].name + '</strong> ' + temp + '\u00B0 ' + icon + '</a>' +
-              '</span>';
-          }
-          html += '<button class="weather-add" title="Manage locations">+</button>';
-          weatherEl.innerHTML = html;
-          weatherEl.querySelector('.weather-add').addEventListener('click', showPicker);
+          var next = {
+            key: key,
+            time: Date.now(),
+            items: results.map(function(d, i) {
+              return {
+                name: cities[i].name, lat: cities[i].lat, lon: cities[i].lon,
+                temp: d.current.temperature_2m, feels: d.current.apparent_temperature,
+                code: d.current.weather_code, wind: d.current.wind_speed_10m,
+                gust: d.current.wind_gusts_10m,
+                hi: d.daily.temperature_2m_max[0], lo: d.daily.temperature_2m_min[0]
+              };
+            })
+          };
+          localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+          // The list may have changed while this was loading.
+          if (key === selected.join('|')) render(next, false);
+        }).catch(function() {
+          render(readCache(), true);
+        }).then(function() {
+          inFlight = false;
+          if (key !== selected.join('|')) refresh(true);
         });
       }
 
       function showPicker() {
-        var existing = document.getElementById('weather-picker');
-        if (existing) { existing.remove(); return; }
+        if (document.getElementById('weather-picker')) return;
+        var opener = document.activeElement;
 
-        var backdrop = document.createElement('div');
-        backdrop.className = 'picker-backdrop';
-
-        var picker = document.createElement('div');
+        var backdrop = el('div', 'picker-backdrop');
+        var picker = el('div', 'weather-picker weather-picker-centered');
         picker.id = 'weather-picker';
-        picker.className = 'weather-picker weather-picker-centered';
+        picker.setAttribute('role', 'dialog');
+        picker.setAttribute('aria-modal', 'true');
+        picker.setAttribute('aria-labelledby', 'weather-picker-title');
 
-        var search = document.createElement('input');
-        search.type = 'text';
-        search.className = 'weather-picker-search';
-        search.placeholder = 'Search towns...';
+        var head = el('div', 'weather-picker-head');
+        var title = el('h2', 'picker-heading', 'Weather');
+        title.id = 'weather-picker-title';
+        var done = el('button', 'picker-done', 'Done');
+        done.type = 'button';
+        head.appendChild(title);
+        head.appendChild(done);
+        picker.appendChild(head);
+
+        var search = el('input', 'weather-picker-search');
+        search.type = 'search';
+        search.placeholder = 'Search towns…';
+        search.setAttribute('aria-label', 'Search towns');
         picker.appendChild(search);
 
-        var list = document.createElement('div');
-        list.className = 'weather-picker-list';
+        var chosen = el('div', 'weather-picker-chosen');
+        picker.appendChild(chosen);
+
+        var list = el('div', 'weather-picker-list');
         picker.appendChild(list);
 
-        function renderList(filter) {
-          var query = (filter || '').toLowerCase();
+        function toggle(name) {
+          var i = selected.indexOf(name);
+          if (i !== -1) selected.splice(i, 1); else selected.push(name);
+          save();
+          renderAll();
+          refresh(true);
+        }
+
+        function renderChosen() {
+          chosen.innerHTML = '';
+          if (!selected.length) {
+            chosen.appendChild(el('span', 'weather-note', 'No towns yet. Pick some below.'));
+            return;
+          }
+          selected.forEach(function(name) {
+            var chip = el('button', 'weather-chip', name + ' ×');
+            chip.type = 'button';
+            chip.setAttribute('aria-label', 'Remove ' + name);
+            chip.addEventListener('click', function(e) { e.stopPropagation(); toggle(name); });
+            chosen.appendChild(chip);
+          });
+        }
+
+        function renderList() {
+          var query = search.value.trim().toLowerCase();
           list.innerHTML = '';
           var matches = ALL_CITIES.filter(function(c) {
-            return !query || c.name.toLowerCase().indexOf(query) !== -1;
+            return selected.indexOf(c.name) === -1 && (!query || c.name.toLowerCase().indexOf(query) !== -1);
           });
-          if (matches.length === 0) {
-            list.innerHTML = '<span style="font-size:0.7rem;color:var(--text-muted);padding:0.2rem">No matches</span>';
+          if (!matches.length) {
+            list.appendChild(el('span', 'weather-note', 'No matches'));
             return;
           }
           matches.forEach(function(c) {
-            var btn = document.createElement('button');
-            btn.className = 'weather-pick-btn';
-            var isSelected = selected.indexOf(c.name) !== -1;
-            if (isSelected) btn.classList.add('selected');
-            btn.textContent = (isSelected ? '\u2713 ' : '') + c.name;
-            btn.addEventListener('click', function(e) {
-              e.stopPropagation();
-              var nowSelected;
-              if (selected.indexOf(c.name) !== -1) {
-                selected = selected.filter(function(n) { return n !== c.name; });
-                nowSelected = false;
-              } else {
-                selected.push(c.name);
-                nowSelected = true;
-              }
-              save();
-              btn.classList.toggle('selected', nowSelected);
-              btn.textContent = (nowSelected ? '\u2713 ' : '') + c.name;
-              fetchAndRender();
-            });
+            var btn = el('button', 'weather-pick-btn', c.name);
+            btn.type = 'button';
+            btn.addEventListener('click', function(e) { e.stopPropagation(); toggle(c.name); });
             list.appendChild(btn);
           });
         }
 
-        function closePicker() {
+        function renderAll() { renderChosen(); renderList(); }
+
+        function close() {
           backdrop.remove();
           picker.remove();
+          document.removeEventListener('keydown', onKey);
+          if (opener && document.contains(opener)) opener.focus();
+          else { var add = weatherEl.querySelector('.weather-add'); if (add) add.focus(); }
+        }
+        function onKey(e) {
+          if (e.key === 'Escape') close();
+          if (e.key === 'Enter' && document.activeElement === search) {
+            var first = list.querySelector('.weather-pick-btn');
+            if (first) { toggle(first.textContent); search.value = ''; renderList(); }
+          }
         }
 
-        backdrop.addEventListener('click', closePicker);
-        search.addEventListener('input', function() { renderList(search.value); });
-        renderList('');
+        backdrop.addEventListener('click', close);
+        done.addEventListener('click', close);
+        document.addEventListener('keydown', onKey);
+        search.addEventListener('input', renderList);
+        renderAll();
         document.body.appendChild(backdrop);
         document.body.appendChild(picker);
         search.focus();
       }
 
-      fetchAndRender();
+      // Keep the weather current on a page left open, and catch up on return.
+      setInterval(function() { if (!document.hidden) refresh(false); }, MAX_AGE);
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) { updateTime(); refresh(false); }
+      });
+
+      refresh(false);
     })();
   </script>
 </body>

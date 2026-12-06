@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Search Archive - A Good Feed of NL News</title>
+  <title>search · a good feed of news</title>
   <meta name="description" content="Search the NL news archive — every article from CBC, NTV, VOCM, SaltWire, The Independent, and Shoreline.">
-  <meta property="og:title" content="Search Archive - A Good Feed of NL News">
+  <meta property="og:title" content="search · a good feed of news">
   <meta property="og:description" content="Search the NL news archive.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="icons/icon-512.png">
   <link rel="stylesheet" href="style.css?v={{ css_hash }}">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="fonts/unifraktur-maguntia.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/png" href="icons/icon-192.png" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="icons/icon-192-light.png" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="icons/icon-192-light.png">
@@ -26,11 +28,15 @@
 <body>
   <a class="skip-link" href="#results">Skip to results</a>
 
-  <header>
-    <h1><a href="./" style="text-decoration:none;color:inherit"><span class="brand-sub">A&nbsp;</span><span class="brand-main">GOOD FEED</span> <span class="brand-sub">of NL news</span></a></h1>
-    <div class="header-toggles">
-      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode"><svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  <header class="masthead masthead-compact">
+    <div class="masthead-bar">
+      <a class="icon-btn" href="./" aria-label="Back to feed" title="Back to feed"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></a>
+      <div class="header-toggles">
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      </div>
     </div>
+    <h1 class="brand"><a href="./">a good feed of news</a></h1>
+    <div class="dateline dateline-center"><span>Search the archive</span></div>
   </header>
 
   <div class="search-controls">
