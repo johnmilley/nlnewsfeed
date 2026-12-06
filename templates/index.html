@@ -32,6 +32,7 @@
       var theme = localStorage.getItem('theme');
       if (theme) r.setAttribute('data-theme', theme);
       if (localStorage.getItem('minimal') === 'true') r.classList.add('minimal');
+      if (localStorage.getItem('filtersCollapsed') === 'true') r.classList.add('filters-collapsed');
     })();
   </script>
 </head>
@@ -53,17 +54,21 @@
       <span class="dateline-date"><span id="nl-date">{{ today_label }}</span> <span class="dateline-sep" aria-hidden="true">&middot;</span> <span id="nl-time"></span></span>
       <span id="weather-boxes" class="weather-strip" aria-live="polite"></span>
     </div>
+    <div id="weather-alerts" class="weather-alerts" hidden></div>
   </header>
 
   <nav class="filters" aria-label="Filter by source">
-    <div class="filters-inner">
+    <div class="filters-inner" id="filters-list">
     {% for source in sources %}
     <button class="filter-btn" data-source="{{ source.slug }}" aria-pressed="false"><img class="filter-logo" src="logos/{{ source.slug }}.png" alt="" aria-hidden="true"> <span class="filter-text">{{ source.name }}</span></button>
     {% endfor %}
+    <button class="filters-toggle filters-collapse" type="button" aria-controls="filters-list" aria-expanded="true" title="Hide sources"><span class="visually-hidden">Hide sources</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button>
     </div>
+    <button class="filters-toggle filters-expand" type="button" aria-controls="filters-list" aria-expanded="false" title="Show sources"><span class="filters-summary">Sources</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
   </nav>
 
   <p id="empty-state" class="empty-state" hidden>Add feeds by clicking the gear.</p>
+  <p id="new-note" class="new-note" hidden></p>
 
   <main id="feed" role="feed" aria-label="News articles">
     {% for date_label, group in articles_by_date %}
@@ -175,7 +180,7 @@
         minimalBtn.className = 'source-pick-btn';
         if (root.classList.contains('minimal')) minimalBtn.classList.add('selected');
         var minimalSpan = document.createElement('span');
-        minimalSpan.textContent = 'Minimal mode';
+        minimalSpan.textContent = 'Icons only';
         minimalBtn.appendChild(minimalSpan);
         var minimalCheck = document.createElement('span');
         minimalCheck.className = 'source-pick-check';
@@ -323,6 +328,51 @@
         });
       });
 
+      // --- New since last visit ---
+      // A story counts as new if it was published after the reader last left the page.
+      var LAST_VISIT_KEY = 'lastVisit';
+      var lastVisit = parseInt(localStorage.getItem(LAST_VISIT_KEY) || '0', 10);
+      function markVisit() { localStorage.setItem(LAST_VISIT_KEY, String(Date.now())); }
+      document.addEventListener('visibilitychange', function() { if (document.hidden) markVisit(); });
+      window.addEventListener('pagehide', markVisit);
+      if (!lastVisit) markVisit();
+
+      if (lastVisit) {
+        document.querySelectorAll('.article-row').forEach(function(row) {
+          var t = Date.parse(row.querySelector('.article-time').getAttribute('datetime'));
+          if (t > lastVisit) {
+            row.classList.add('is-new');
+            var badge = document.createElement('span');
+            badge.className = 'new-badge';
+            badge.textContent = 'New';
+            var title = row.querySelector('.article-title');
+            title.insertBefore(badge, title.firstChild);
+          }
+        });
+      }
+
+      var newNote = document.getElementById('new-note');
+      function updateNewNote() {
+        var n = 0;
+        document.querySelectorAll('.article-row.is-new').forEach(function(row) {
+          if (row.style.display !== 'none') n++;
+        });
+        newNote.textContent = n === 1 ? '1 new story since your last visit' : n + ' new stories since your last visit';
+        newNote.hidden = n === 0;
+      }
+
+      // --- Collapsible source bar, remembered between visits ---
+      var collapseBtn = document.querySelector('.filters-collapse');
+      var expandBtn = document.querySelector('.filters-expand');
+      var filtersSummary = document.querySelector('.filters-summary');
+      function setCollapsed(on) {
+        root.classList.toggle('filters-collapsed', on);
+        localStorage.setItem('filtersCollapsed', on ? 'true' : 'false');
+        (on ? expandBtn : collapseBtn).focus();
+      }
+      collapseBtn.addEventListener('click', function() { setCollapsed(true); });
+      expandBtn.addEventListener('click', function() { setCollapsed(false); });
+
       // --- Filtering ---
       var buttons = document.querySelectorAll('.filter-btn');
       var articles = document.querySelectorAll('.article-row');
@@ -381,6 +431,11 @@
         });
 
         updateEmptyState();
+        updateNewNote();
+        // The collapsed bar still says what is being shown.
+        filtersSummary.textContent = viewMode === 'all'
+          ? 'Sources \u00B7 ' + enabledSources.length
+          : 'Sources \u00B7 ' + sourceNames[viewMode] + ' only';
       }
 
       buttons.forEach(function(btn) {
@@ -748,10 +803,96 @@
         weatherEl.appendChild(addButton('+'));
       }
 
+      // --- Weather warnings from Environment Canada, for the chosen towns ---
+      var alertsEl = document.getElementById('weather-alerts');
+      var ALERTS_KEY = 'weatherAlerts';
+      var ALERT_RANK = { warning: 0, watch: 1, advisory: 2, statement: 3 };
+
+      function readAlerts() {
+        try {
+          var c = JSON.parse(localStorage.getItem(ALERTS_KEY) || 'null');
+          return c && c.key === selected.join('|') ? c : null;
+        } catch (e) { return null; }
+      }
+
+      function renderAlerts(cache) {
+        alertsEl.innerHTML = '';
+        var now = Date.now();
+        var live = cache ? cache.alerts.filter(function(a) { return a.expires > now; }) : [];
+        alertsEl.hidden = live.length === 0;
+        live.forEach(function(a) {
+          var d = el('details', 'wx-alert wx-alert-' + a.type);
+          var sum = el('summary');
+          sum.appendChild(el('span', 'wx-alert-name', a.name));
+          sum.appendChild(el('span', 'wx-alert-where', a.towns.join(', ')));
+          d.appendChild(sum);
+          d.appendChild(el('p', 'wx-alert-text', a.text));
+          var more = el('a', 'wx-alert-more', 'Full details from Environment Canada');
+          more.href = 'https://weather.gc.ca/en/location/index.html?coords=' + a.lat + ',' + a.lon;
+          more.target = '_blank';
+          more.rel = 'noopener';
+          d.appendChild(more);
+          alertsEl.appendChild(d);
+        });
+      }
+
+      var alertsInFlight = false;
+      function refreshAlerts(force) {
+        var cache = readAlerts();
+        renderAlerts(cache);
+        if (!selected.length) return;
+        if (alertsInFlight || (!force && cache && Date.now() - cache.time < MAX_AGE)) return;
+
+        var key = selected.join('|');
+        var cities = selected.map(function(n) { return byName[n]; });
+        alertsInFlight = true;
+        // One small query per town: alerts whose area covers that spot.
+        Promise.all(cities.map(function(c) {
+          var bbox = [c.lon - 0.01, c.lat - 0.01, c.lon + 0.01, c.lat + 0.01].join(',');
+          return fetch('https://api.weather.gc.ca/collections/weather-alerts/items?f=json&skipGeometry=true&limit=50&bbox=' + bbox)
+            .then(function(r) {
+              if (!r.ok) throw new Error('alerts ' + r.status);
+              return r.json();
+            })
+            .then(function(data) { return { city: c, features: data.features || [] }; });
+        })).then(function(results) {
+          var grouped = {};
+          var now = Date.now();
+          results.forEach(function(res) {
+            res.features.forEach(function(f) {
+              var p = f.properties;
+              var expires = Date.parse(p.expiration_datetime);
+              if (p.status_en === 'ended' || p.status_en === 'cancelled' || !(expires > now)) return;
+              var name = p.alert_name_en.charAt(0).toUpperCase() + p.alert_name_en.slice(1);
+              var a = grouped[name];
+              if (!a) {
+                a = grouped[name] = {
+                  name: name, type: p.alert_type, towns: [], expires: expires,
+                  text: (p.alert_text_en || '').trim(), lat: res.city.lat, lon: res.city.lon
+                };
+              }
+              if (a.towns.indexOf(res.city.name) === -1) a.towns.push(res.city.name);
+              if (expires > a.expires) a.expires = expires;
+            });
+          });
+          var alerts = Object.keys(grouped).map(function(k) { return grouped[k]; });
+          alerts.sort(function(a, b) { return (ALERT_RANK[a.type] || 9) - (ALERT_RANK[b.type] || 9); });
+          var next = { key: key, time: Date.now(), alerts: alerts };
+          localStorage.setItem(ALERTS_KEY, JSON.stringify(next));
+          if (key === selected.join('|')) renderAlerts(next);
+        }).catch(function() {
+          // Keep showing the last known alerts; they drop off on their own when they expire.
+        }).then(function() {
+          alertsInFlight = false;
+          if (key !== selected.join('|')) refreshAlerts(true);
+        });
+      }
+
       var inFlight = false;
       function refresh(force) {
         var cache = readCache();
         render(cache, false);
+        refreshAlerts(force);
         if (!selected.length || inFlight) return;
         if (!force && cache && Date.now() - cache.time < MAX_AGE) return;
 

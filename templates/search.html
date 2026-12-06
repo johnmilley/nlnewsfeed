@@ -28,7 +28,7 @@
 <body>
   <a class="skip-link" href="#results">Skip to results</a>
 
-  <header class="masthead masthead-compact">
+  <header class="masthead">
     <div class="masthead-bar">
       <a class="icon-btn" href="./" aria-label="Back to feed" title="Back to feed"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></a>
       <div class="header-toggles">
@@ -36,26 +36,29 @@
       </div>
     </div>
     <h1 class="brand"><a href="./">a good feed of news</a></h1>
-    <div class="dateline dateline-center"><span>Search the archive</span></div>
+    <div class="dateline"><span class="dateline-date">Search the archive</span><span id="nl-date"></span></div>
   </header>
 
-  <div class="search-controls">
-    <div class="search-bar">
-      <input type="search" id="search-input" placeholder="Search articles..." aria-label="Search articles" autocomplete="off">
-    </div>
-    <div class="search-meta">
-      <span id="result-count"></span>
+  <div class="search-sticky">
+    <div class="search-controls">
+      <label class="search-field search-bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+        <input type="search" id="search-input" placeholder="Search every story since 2000" aria-label="Search articles" autocomplete="off" enterkeyhint="search">
+      </label>
+      <div class="search-meta">
+        <span id="result-count" aria-live="polite"></span>
+      </div>
     </div>
   </div>
 
   <main id="results" role="feed" aria-label="Search results">
-    <div id="loading" class="search-status">Loading archive...</div>
-    <div id="ready" class="search-status" hidden>Search by keyword.</div>
+    <div id="loading" class="search-status">Loading the archive…</div>
+    <div id="ready" class="search-status" hidden>Type a word or two: a name, a place, a topic.</div>
     <div id="empty" class="search-status" hidden>No articles match your search.</div>
   </main>
 
   <footer>
-    <p><a href="./">Back to feed</a></p>
+    <p><a href="./">Back to the feed</a></p>
   </footer>
 
   <script>
@@ -80,6 +83,10 @@
       var olderRequested = false;
       var loadingOlder = false;
       var olderFailed = false;
+
+      document.getElementById('nl-date').textContent = new Date().toLocaleDateString('en-US', {
+        timeZone: 'America/St_Johns', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
 
       // --- Theme toggle ---
       document.getElementById('theme-toggle').addEventListener('click', function() {
@@ -172,9 +179,9 @@
           return;
         }
         var total = filtered.length;
-        var text = total === 1 ? '1 article' : total + ' articles';
+        var text = total === 1 ? '1 story' : total.toLocaleString('en-CA') + ' stories';
         if (loadingOlder) {
-          text += ', searching older years...';
+          text += ', searching older years…';
         } else if (olderFailed) {
           text += ' (some older years could not be loaded)';
         }
@@ -258,8 +265,8 @@
         var start = Math.max(0, firstIdx - 40);
         var end = Math.min(summary.length, firstIdx + 80);
         var snippet = summary.substring(start, end);
-        if (start > 0) snippet = '...' + snippet;
-        if (end < summary.length) snippet = snippet + '...';
+        if (start > 0) snippet = '…' + snippet;
+        if (end < summary.length) snippet = snippet + '…';
 
         snippet = snippet.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         for (var i = 0; i < words.length; i++) {
@@ -299,6 +306,7 @@
         link.className = 'article-link';
         link.href = a.link;
         link.textContent = a.title;
+        if (visitedSet.has(link.href)) link.classList.add('visited');
         content.appendChild(link);
 
         var snippet = buildSnippet(a.summary || '', currentQuery);
@@ -314,6 +322,20 @@
         row.appendChild(content);
         return row;
       }
+
+      // --- Visited links, shared with the feed page ---
+      var visited = JSON.parse(localStorage.getItem('visited') || '[]');
+      var visitedSet = new Set(visited);
+      resultsEl.addEventListener('click', function(e) {
+        var link = e.target.closest('.article-link');
+        if (!link) return;
+        link.classList.add('visited');
+        if (visitedSet.has(link.href)) return;
+        visitedSet.add(link.href);
+        visited.push(link.href);
+        if (visited.length > 500) visited = visited.slice(-500);
+        localStorage.setItem('visited', JSON.stringify(visited));
+      });
 
       // --- Infinite scroll ---
       function isNearBottom() {
