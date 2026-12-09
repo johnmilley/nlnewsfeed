@@ -4,19 +4,10 @@
    serif headlines, small sans-serif labels.
    ========================================================== */
 
-@font-face {
-  font-family: "UnifrakturMaguntia";
-  src: url("fonts/unifraktur-maguntia.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* --- Light --- */
 :root {
   --serif: Georgia, "Times New Roman", Times, serif;
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --blackletter: "UnifrakturMaguntia", "Old English Text MT", "Engravers Old English", serif;
 
   --bg: #ffffff;
   --bg-hover: #f7f7f7;
@@ -28,7 +19,6 @@
   --rule-heavy: #121212;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
   --backdrop: rgba(0, 0, 0, 0.3);
-  --new: #c4161c;
   --alert-warning: #c4161c;
   --alert-watch: #b86e00;
   --alert-other: #727272;
@@ -48,7 +38,6 @@
   --rule-heavy: #dcdcdc;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
   --backdrop: rgba(0, 0, 0, 0.55);
-  --new: #ff7a70;
   --alert-warning: #ff7a70;
   --alert-watch: #f0b44c;
   --alert-other: #8a8a8a;
@@ -68,7 +57,6 @@
     --rule-heavy: #dcdcdc;
     --shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
     --backdrop: rgba(0, 0, 0, 0.55);
-    --new: #ff7a70;
     --alert-warning: #ff7a70;
     --alert-watch: #f0b44c;
     --alert-other: #8a8a8a;
@@ -163,12 +151,12 @@ body {
 
 .brand {
   text-align: center;
-  font-family: var(--blackletter);
-  font-weight: 400;
-  font-size: clamp(2.3rem, 9vw, 4.4rem);
-  line-height: 1.05;
-  letter-spacing: 0.01em;
-  padding: 0.1rem 0 0.6rem;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 5.5vw, 2.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  padding: 0.2rem 0 0.6rem;
 }
 .brand a { color: var(--text); text-decoration: none; }
 
@@ -565,30 +553,6 @@ body {
   height: 14px;
   object-fit: contain;
   flex-shrink: 0;
-}
-
-/* ===== New since last visit ===== */
-.new-note {
-  max-width: var(--page);
-  margin: 0 auto;
-  padding: 0.7rem 1rem 0;
-  font-family: var(--sans);
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--new);
-}
-.new-note + main .date-header:first-child { margin-top: 0.5rem; }
-
-.new-badge {
-  display: inline-block;
-  margin-right: 0.45rem;
-  font-family: var(--sans);
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--new);
-  vertical-align: 0.12em;
 }
 
 /* ===== Feed ===== */

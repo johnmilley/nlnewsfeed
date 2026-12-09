@@ -18,7 +18,7 @@ python build.py
 ```
 
 Output goes to `output/`: `index.html`, `search.html`, `style.css`, `manifest.json`,
-`sw.js`, `logos/`, `icons/`, `fonts/` (self-hosted UnifrakturMaguntia masthead font), and `data/` (per-year archive JSON + `years.json`).
+`sw.js`, `logos/`, `icons/`, and `data/` (per-year archive JSON + `years.json`).
 There are no tests.
 
 ## Architecture
@@ -56,8 +56,7 @@ logo at `static/logos/<slug>.png`. `type` drives grouping in the source picker; 
 
 **Frontend** (`templates/index.html`, `templates/search.html`): self-contained — inline JS
 handles dark/light theme toggle (localStorage), visited-link tracking (localStorage, capped
-at 500), per-source filtering (collapsible source bar, "icons only" mode), "new since last visit"
-marks (localStorage `lastVisit`), a weather strip (open-meteo API, localStorage city list,
+at 500), per-source filtering (collapsible source bar, "icons only" mode), a weather strip (open-meteo API, localStorage city list,
 cached) with Environment Canada warnings for the chosen towns (api.weather.gc.ca), NL clock, auto-refresh on return after 15 min, and service-worker registration.
 CSS is in `static/style.css` (newspaper palette, CSS custom properties, `?v=<md5>` cache-bust).
 No build tooling or JS bundler.
