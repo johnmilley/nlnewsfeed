@@ -73,6 +73,9 @@ def normalize_link(link):
 
 def clean_summary(text):
     text = html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
+    # Some feeds put only a "Continue reading" link in the description
+    if re.fullmatch(r"(continue reading|read more)\W*", text, re.I):
+        return ""
     return text[:200].rsplit(" ", 1)[0] if len(text) > 200 else text
 
 
@@ -138,29 +141,19 @@ def scrape_gov_releases(source, cached_links):
     return articles
 
 
-def fetch_stjohns_news(source):
-    """Fetch news from St. John's JSON API."""
-    articles = []
-    resp = requests.get(source["api_url"], timeout=15, headers={"User-Agent": USER_AGENT})
+def fetch_wp_posts(source):
+    """Fetch posts from a WordPress REST API (for sites that have turned off RSS)."""
+    resp = requests.get(source["wp_api_url"], timeout=15, headers={"User-Agent": USER_AGENT},
+                        params={"_fields": "date_gmt,link,title,excerpt"})
     resp.raise_for_status()
-    for item in resp.json():
-        # Parse date and time: "Thursday, April 2, 2026" + "02:00:18 PM"
-        date_str = item.get("postedDate", "")
-        time_str = item.get("postedTime", "12:00:00 PM")
-        try:
-            pub = datetime.strptime(f"{date_str} {time_str}", "%A, %B %d, %Y %I:%M:%S %p")
-            pub = pub.replace(tzinfo=NL_TZ)
-        except ValueError:
-            pub = datetime.now(timezone.utc)
-        articles.append({
-            "title": html.unescape(item.get("title", "Untitled")),
-            "link": clean_link(item.get("link")),
-            "published": to_nl_time(pub),
-            "source_name": source["name"],
-            "source_slug": source["slug"],
-            "summary": clean_summary(item.get("description", "")),
-        })
-    return articles
+    return [{
+        "title": html.unescape(post["title"]["rendered"]).strip(),
+        "link": clean_link(post.get("link")),
+        "published": to_nl_time(datetime.fromisoformat(post["date_gmt"]).replace(tzinfo=timezone.utc)),
+        "source_name": source["name"],
+        "source_slug": source["slug"],
+        "summary": clean_summary(post.get("excerpt", {}).get("rendered", "")),
+    } for post in resp.json()]
 
 
 def _entry_published(entry):
@@ -176,6 +169,12 @@ def _entry_published(entry):
                 dt = parsedate_to_datetime(entry[key])
                 return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
             except Exception:
+                pass
+            try:
+                # e.g. "Tue, 08 December 2026 18:50:00": full month name, no zone (UTC)
+                dt = datetime.strptime(entry[key].strip(), "%a, %d %B %Y %H:%M:%S")
+                return dt.replace(tzinfo=timezone.utc)
+            except ValueError:
                 pass
     return None
 
@@ -222,11 +221,11 @@ def fetch_source(source, cached_links):
     try:
         if source.get("scrape_url"):
             return scrape_gov_releases(source, cached_links), None
-        if source.get("api_url"):
-            return fetch_stjohns_news(source), None
+        if source.get("wp_api_url"):
+            return fetch_wp_posts(source), None
         if source.get("feed_url"):
             return fetch_rss(source), None
-        return [], "no feed_url, scrape_url or api_url"
+        return [], "no feed_url, scrape_url or wp_api_url"
     except Exception as e:
         return [], f"{type(e).__name__}: {e}"
 

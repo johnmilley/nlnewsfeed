@@ -27,7 +27,8 @@ There are no tests.
 1. Loads sources from `sources.json`.
 2. Loads the article archive from `data/articles.json` (the running cache, committed to the repo).
 3. Fetches fresh items: RSS via `feedparser`/`requests`; `scrape_url` sources are HTML-scraped
-   with BeautifulSoup (GovNL releases); `api_url` sources use a JSON endpoint (City of St. John's).
+   with BeautifulSoup (GovNL releases); `wp_api_url` sources use the WordPress REST API, for
+   sites that have turned off RSS (The Telegram, slug `saltwire`: SaltWire closed Nov 2026).
 4. Normalizes each article to `title, link, published, source_name, source_slug, summary`.
 5. Converts timestamps to Newfoundland time (`zoneinfo` America/St_Johns, in `to_nl_time`).
    Sources are fetched in parallel; links that aren't http(s) become `#`.
@@ -56,7 +57,7 @@ Article text must never be committed to this public repo or served by the site. 
 `pip install -r requirements-archive.txt && python archive.py --archive-dir ../nlnewsfeed-archive`.
 
 **Adding a news source**: add an entry to `sources.json` with `name`, `slug`, `feed_url`
-(or `scrape_url` / `api_url` for the special cases), and a `type`
+(or `scrape_url` / `wp_api_url` for the special cases), and a `type`
 (`news`, `blog`, `podcast`, `government`, `institution`, `municipal`). Place a matching
 logo at `static/logos/<slug>.png`. `type` drives grouping in the source picker; only
 `news` sources are enabled by default in the UI, unless the entry sets `"default": false`.
