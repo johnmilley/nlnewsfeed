@@ -1,5 +1,5 @@
 /* ==========================================================
-   a good feed of news
+   a good feed of nl news
    Newspaper style: white page, near-black ink, thin rules,
    serif headlines, small sans-serif labels.
    ========================================================== */
@@ -170,7 +170,16 @@ body {
   letter-spacing: 0.01em;
   padding: 0.1rem 0 0.6rem;
 }
-.brand a { color: var(--text); text-decoration: none; }
+.brand a {
+  color: var(--text);
+  text-decoration: none;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.25em;
+}
+.brand-small { font-size: 0.5em; }
 
 .dateline {
   display: flex;
