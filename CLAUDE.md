@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python build.py
 ```
 
-Output goes to `output/`: `index.html`, `search.html`, `style.css`, `manifest.json`,
+Output goes to `output/`: `index.html`, `search.html`, `status.html`, `style.css`, `manifest.json`,
 `sw.js`, `logos/`, `icons/`, `fonts/` (self-hosted UnifrakturMaguntia masthead font), and `data/` (per-year archive JSON + `years.json`).
 There are no tests.
 
@@ -27,15 +27,23 @@ There are no tests.
 1. Loads sources from `sources.json`.
 2. Loads the article archive from `data/articles.json` (the running cache, committed to the repo).
 3. Fetches fresh items: RSS via `feedparser`/`requests`; `scrape_url` sources are HTML-scraped
-   with BeautifulSoup (GovNL releases); `api_url` sources use a JSON endpoint (City of St. John's).
+   with BeautifulSoup (GovNL releases); `wp_api_url` sources use the WordPress REST API, for
+   sites that have turned off RSS (The Telegram, slug `saltwire`: SaltWire closed Nov 2026).
 4. Normalizes each article to `title, link, published, source_name, source_slug, summary`.
-5. Converts timestamps to Newfoundland time (NST/NDT via manual DST calculation in `to_nl_time`).
-6. Merges fresh into the archive, deduping by `(title, published, source_slug)` (see `_dedup_key`).
+5. Converts timestamps to Newfoundland time (`zoneinfo` America/St_Johns, in `to_nl_time`).
+   Sources are fetched in parallel; links that aren't http(s) become `#`.
+6. Merges fresh into the archive (`merge_articles`), deduping by normalized link, or by
+   title + summary within 72h for reposts from `news` sources. Podcast episodes that share
+   a landing-page link fall back to exact title + time. The existing archive goes through
+   the same pass, so older duplicates collapse too. First-seen time wins; latest headline wins.
 7. Writes the full archive back to `data/articles.json`.
 8. Renders `templates/index.html` (last 7 calendar days, grouped by date) and
    `templates/search.html` via Jinja2.
 9. Splits the full archive into `output/data/<year>.json` files consumed by the search page.
 10. Copies static assets to `output/`.
+11. Source health: any source with no new article for longer than its type's `STALE_DAYS`
+    (or `stale_days` in `sources.json`) is listed on `status.html` and written to
+    `stale-sources.md`, which CI keeps in sync with a single GitHub issue.
 
 **Backfill** (`backfill.py`): one-off / manual tool to seed the archive with historical
 articles from site sitemaps and Wayback Machine snapshots. Not run by CI. `python backfill.py --list`.
@@ -49,7 +57,7 @@ Article text must never be committed to this public repo or served by the site. 
 `pip install -r requirements-archive.txt && python archive.py --archive-dir ../nlnewsfeed-archive`.
 
 **Adding a news source**: add an entry to `sources.json` with `name`, `slug`, `feed_url`
-(or `scrape_url` / `api_url` for the special cases), and a `type`
+(or `scrape_url` / `wp_api_url` for the special cases), and a `type`
 (`news`, `blog`, `podcast`, `government`, `institution`, `municipal`). Place a matching
 logo at `static/logos/<slug>.png`. `type` drives grouping in the source picker; only
 `news` sources are enabled by default in the UI, unless the entry sets `"default": false`.
