@@ -30,7 +30,7 @@ self.addEventListener('fetch', function(e) {
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (e.request.destination === 'image' || e.request.destination === 'font') {
-    // Logos, icons, and fonts rarely change, so cached copies are used first.
+    // Logos and icons rarely change, so cached copies are used first.
     e.respondWith(
       caches.match(e.request).then(function(cached) {
         return cached || fetch(e.request).then(function(resp) {

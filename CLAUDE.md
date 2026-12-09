@@ -18,7 +18,7 @@ python build.py
 ```
 
 Output goes to `output/`: `index.html`, `search.html`, `status.html`, `style.css`, `manifest.json`,
-`sw.js`, `logos/`, `icons/`, `fonts/` (self-hosted UnifrakturMaguntia masthead font), and `data/` (per-year archive JSON + `years.json`).
+`sw.js`, `logos/`, `icons/` and `data/` (per-year archive JSON + `years.json`).
 There are no tests.
 
 ## Architecture

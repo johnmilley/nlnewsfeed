@@ -474,7 +474,6 @@ def build_site(articles, sources, health):
     shutil.copy("static/sw.js", "output/sw.js")
     shutil.copytree("static/logos", "output/logos", dirs_exist_ok=True)
     shutil.copytree("static/icons", "output/icons", dirs_exist_ok=True)
-    shutil.copytree("static/fonts", "output/fonts", dirs_exist_ok=True)
     print(f"Built output/index.html with {len(recent)} articles (7-day view).")
 
 
