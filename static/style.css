@@ -689,6 +689,32 @@ main {
   font-weight: 700;
 }
 
+/* ===== Source status ===== */
+.status-intro { font-family: var(--sans); font-size: 0.85rem; color: var(--text-muted); margin: 1rem 0 0.6rem; }
+.status-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; }
+.status-table th {
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.4rem;
+  border-top: 2px solid var(--rule-heavy);
+  border-bottom: 1px solid var(--rule);
+}
+.status-table td { padding: 0.4rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.status-table td .source-logo { display: inline-block; vertical-align: -0.2em; margin: 0 0.35rem 0 0; }
+.status-age { color: var(--text-faint); font-size: 0.8rem; }
+.status-badge {
+  font-size: 0.72rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--rule);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.status-warn { border-color: var(--alert-watch); color: var(--alert-watch); }
+.status-bad { border-color: var(--alert-warning); color: var(--alert-warning); font-weight: 700; }
+
 /* ===== Footer ===== */
 footer {
   max-width: var(--page);

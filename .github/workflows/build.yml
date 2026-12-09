@@ -10,10 +10,12 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write
 
+# Let a running build finish (it may be mid-push or mid-deploy); queue the next one
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -39,8 +41,32 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/articles.json
-          git diff --cached --quiet || git commit -m "Update article cache"
+          git diff --cached --quiet && exit 0
+          git commit -m "Update article cache"
+          git pull --rebase origin main
           git push
+
+      # stale-sources.md exists only when a source has gone quiet.
+      # Keep a single open issue in sync with it, and close it on recovery.
+      - name: Report stale sources
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Source health: stale feeds"
+          issue=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -f stale-sources.md ]; then
+            if [ -z "$issue" ]; then
+              gh issue create --title "$title" --body-file stale-sources.md
+            else
+              current=$(gh issue view "$issue" --json body --jq .body)
+              if [ "$current" != "$(cat stale-sources.md)" ]; then
+                gh issue edit "$issue" --body-file stale-sources.md
+              fi
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "All sources are publishing again."
+          fi
 
       - uses: actions/configure-pages@v4
 

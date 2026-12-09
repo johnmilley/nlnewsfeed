@@ -7,3 +7,4 @@ venv/
 *.swo
 .DS_Store
 archive/
+stale-sources.md
