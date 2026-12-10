@@ -1,18 +1,46 @@
 #!/usr/bin/env python3
 """Fetch RSS feeds from NL news sources and generate a static HTML page."""
 
+import calendar
+import hashlib
 import html
 import json
 import os
 import re
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from itertools import groupby
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from zoneinfo import ZoneInfo
 
 import feedparser
 import requests
 from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader
+
+NL_TZ = ZoneInfo("America/St_Johns")
+USER_AGENT = "NLNewsFeed/1.0"  # CBC rejects longer UAs with a URL in them
+CACHE_PATH = "data/articles.json"
+HEALTH_REPORT_PATH = "stale-sources.md"
+
+# Days without a new article before a source is reported as stale.
+# Override per source with "stale_days" in sources.json.
+STALE_DAYS = {
+    "news": 7,
+    "government": 10,
+    "blog": 45,
+    "podcast": 45,
+    "institution": 30,
+    "municipal": 30,
+}
+
+# Same-source articles with the same title and summary published this close
+# together are treated as one story (e.g. NTV reposting under a "-2" URL).
+REPOST_WINDOW = timedelta(hours=72)
+
+TRACKING_PARAMS = {"cmp", "fbclid", "gclid", "rss", "ref"}
 
 
 def load_sources(path="sources.json"):
@@ -20,30 +48,41 @@ def load_sources(path="sources.json"):
         return json.load(f)
 
 
-NST = timezone(timedelta(hours=-3, minutes=-30))
-NDT = timezone(timedelta(hours=-2, minutes=-30))
-
-
 def to_nl_time(dt):
     """Convert a datetime to Newfoundland time (NST/NDT)."""
-    utc_dt = dt.astimezone(timezone.utc)
-    year = utc_dt.year
-    # NDT: second Sunday in March 2:00 AM to first Sunday in November 2:00 AM
-    mar1 = datetime(year, 3, 1, tzinfo=timezone.utc)
-    spring = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7)
-    spring = spring.replace(hour=2)
-    nov1 = datetime(year, 11, 1, tzinfo=timezone.utc)
-    fall = nov1 + timedelta(days=(6 - nov1.weekday()) % 7)
-    fall = fall.replace(hour=2)
-    if spring <= utc_dt < fall:
-        return utc_dt.astimezone(NDT)
-    return utc_dt.astimezone(NST)
+    return dt.astimezone(NL_TZ)
+
+
+def clean_link(link):
+    """Only allow http(s) links through; anything else becomes '#'."""
+    link = (link or "").strip()
+    return link if link.startswith(("http://", "https://")) else "#"
+
+
+def normalize_link(link):
+    """Canonical form of a URL for dedup: no tracking params, fragment or trailing slash."""
+    parts = urlsplit(link)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+             if k.lower() not in TRACKING_PARAMS and not k.lower().startswith("utm_")]
+    path = parts.path.rstrip("/") or "/"
+    host = parts.netloc.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    return urlunsplit(("https", host, path, urlencode(query), ""))
+
+
+def clean_summary(text):
+    text = html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
+    # Some feeds put only a "Continue reading" link in the description
+    if re.fullmatch(r"(continue reading|read more)\W*", text, re.I):
+        return ""
+    return text[:200].rsplit(" ", 1)[0] if len(text) > 200 else text
 
 
 def _fetch_release_time(url):
     """Fetch the datePublished from a single gov.nl.ca release page."""
     try:
-        resp = requests.get(url, timeout=10, headers={"User-Agent": "NLNewsFeed/1.0"})
+        resp = requests.get(url, timeout=10, headers={"User-Agent": USER_AGENT})
         resp.raise_for_status()
         match = re.search(r'"datePublished"\s*:\s*"([^"]+)"', resp.text)
         if match:
@@ -56,9 +95,7 @@ def _fetch_release_time(url):
 def scrape_gov_releases(source, cached_links):
     """Scrape government news releases from gov.nl.ca. Skip already-cached links."""
     articles = []
-    resp = requests.get(source["scrape_url"], timeout=15, headers={
-        "User-Agent": "NLNewsFeed/1.0"
-    })
+    resp = requests.get(source["scrape_url"], timeout=15, headers={"User-Agent": USER_AGENT})
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
 
@@ -76,26 +113,26 @@ def scrape_gov_releases(source, cached_links):
         link = a_tag.get("href", "")
         if not link.startswith("http"):
             link = "https://www.gov.nl.ca" + link
-        if link in cached_links:
+        if normalize_link(link) in cached_links:
             continue
 
         # Fetch actual publish time from individual release page
         pub = _fetch_release_time(link)
         if pub is None:
             year_match = re.search(r"/releases/(\d{4})/", link)
-            year = int(year_match.group(1)) if year_match else datetime.now().year
+            year = int(year_match.group(1)) if year_match else datetime.now(NL_TZ).year
             try:
                 pub = datetime.strptime(f"{current_date} {year}", "%B %d %Y")
+                pub = pub.replace(hour=12, tzinfo=NL_TZ)
             except ValueError:
-                pub = datetime.now()
-            pub = pub.replace(hour=12, tzinfo=NST)
+                pub = datetime.now(timezone.utc)
         if pub.tzinfo is None:
             pub = pub.replace(tzinfo=timezone.utc)
 
         department = dept_span.get_text(strip=True) if dept_span else ""
         articles.append({
             "title": a_tag.get_text(strip=True),
-            "link": link,
+            "link": clean_link(link),
             "published": to_nl_time(pub),
             "source_name": source["name"],
             "source_slug": source["slug"],
@@ -104,121 +141,110 @@ def scrape_gov_releases(source, cached_links):
     return articles
 
 
-def fetch_stjohns_news(source):
-    """Fetch news from St. John's JSON API."""
-    articles = []
-    resp = requests.get(source["api_url"], timeout=15, headers={
-        "User-Agent": "NLNewsFeed/1.0"
-    })
+def fetch_wp_posts(source):
+    """Fetch posts from a WordPress REST API (for sites that have turned off RSS)."""
+    resp = requests.get(source["wp_api_url"], timeout=15, headers={"User-Agent": USER_AGENT},
+                        params={"_fields": "date_gmt,link,title,excerpt"})
     resp.raise_for_status()
-    for item in resp.json():
-        title = html.unescape(item.get("title", "Untitled"))
-        link = item.get("link", "#")
-        # Parse date and time: "Thursday, April 2, 2026" + "02:00:18 PM"
-        date_str = item.get("postedDate", "")
-        time_str = item.get("postedTime", "12:00:00 PM")
-        try:
-            pub = datetime.strptime(f"{date_str} {time_str}", "%A, %B %d, %Y %I:%M:%S %p")
-            pub = pub.replace(tzinfo=NST)
-        except ValueError:
-            pub = datetime.now(timezone.utc)
-        summary = item.get("description", "")
-        summary = re.sub(r"<[^>]+>", "", summary).strip()
-        summary = html.unescape(summary)
-        summary = summary[:200].rsplit(" ", 1)[0] if len(summary) > 200 else summary
+    return [{
+        "title": html.unescape(post["title"]["rendered"]).strip(),
+        "link": clean_link(post.get("link")),
+        "published": to_nl_time(datetime.fromisoformat(post["date_gmt"]).replace(tzinfo=timezone.utc)),
+        "source_name": source["name"],
+        "source_slug": source["slug"],
+        "summary": clean_summary(post.get("excerpt", {}).get("rendered", "")),
+    } for post in resp.json()]
+
+
+def _entry_published(entry):
+    """Best-effort publish time for a feed entry, or None if it has none."""
+    # feedparser normalizes RSS and Atom/ISO dates into UTC struct_time
+    for key in ("published_parsed", "updated_parsed"):
+        parsed = entry.get(key)
+        if parsed:
+            return datetime.fromtimestamp(calendar.timegm(parsed), timezone.utc)
+    for key in ("published", "updated"):
+        if entry.get(key):
+            try:
+                dt = parsedate_to_datetime(entry[key])
+                return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+            except Exception:
+                pass
+            try:
+                # e.g. "Tue, 08 December 2026 18:50:00": full month name, no zone (UTC)
+                dt = datetime.strptime(entry[key].strip(), "%a, %d %B %Y %H:%M:%S")
+                return dt.replace(tzinfo=timezone.utc)
+            except ValueError:
+                pass
+    return None
+
+
+def fetch_rss(source):
+    resp = requests.get(source["feed_url"], timeout=15, headers={"User-Agent": USER_AGENT})
+    resp.raise_for_status()
+    feed = feedparser.parse(resp.content)
+    if not feed.entries and feed.bozo:
+        raise ValueError(f"unparseable feed: {feed.bozo_exception}")
+
+    articles = []
+    for entry in feed.entries:
+        # WordPress lists password-protected posts that readers can't open.
+        if entry.get("title", "").startswith("Protected:"):
+            continue
+
+        # Undated entries get "now"; merge_articles keeps the first-seen time,
+        # so they don't jump to the top on every build.
+        published = _entry_published(entry) or datetime.now(timezone.utc)
+
+        link = entry.get("link", "")
+        if not link or not link.startswith("http"):
+            # Podcast feeds often lack <link>; use enclosure URL instead
+            enclosures = entry.get("enclosures", [])
+            link = enclosures[0].get("href", "#") if enclosures else "#"
+        # If link points to a media file, use source_url as a landing page
+        if link.endswith((".mp3", ".m4a", ".wav")) and source.get("source_url"):
+            link = source["source_url"]
+
         articles.append({
-            "title": title,
-            "link": link,
-            "published": to_nl_time(pub),
+            "title": entry.get("title", "Untitled").strip(),
+            "link": clean_link(link),
+            "published": to_nl_time(published),
             "source_name": source["name"],
             "source_slug": source["slug"],
-            "summary": summary,
+            "summary": clean_summary(entry.get("summary", entry.get("description", ""))),
         })
     return articles
 
 
-def fetch_articles(sources, cached_links=None):
-    cached_links = cached_links or set()
-    articles = []
-    for source in sources:
-        print(f"Fetching {source['name']}...")
+def fetch_source(source, cached_links):
+    """Fetch one source. Returns (articles, error message or None)."""
+    try:
         if source.get("scrape_url"):
-            try:
-                articles.extend(scrape_gov_releases(source, cached_links))
-            except Exception as e:
-                print(f"  Error scraping {source['name']}: {e}")
-            continue
-        if source.get("api_url"):
-            try:
-                articles.extend(fetch_stjohns_news(source))
-            except Exception as e:
-                print(f"  Error fetching {source['name']}: {e}")
-            continue
-        if not source.get("feed_url"):
-            continue
-        try:
-            resp = requests.get(source["feed_url"], timeout=15, headers={
-                "User-Agent": "NLNewsFeed/1.0"
-            })
-            resp.raise_for_status()
-            feed = feedparser.parse(resp.content)
-        except Exception as e:
-            print(f"  Error fetching {source['name']}: {e}")
-            continue
+            return scrape_gov_releases(source, cached_links), None
+        if source.get("wp_api_url"):
+            return fetch_wp_posts(source), None
+        if source.get("feed_url"):
+            return fetch_rss(source), None
+        return [], "no feed_url, scrape_url or wp_api_url"
+    except Exception as e:
+        return [], f"{type(e).__name__}: {e}"
 
-        for entry in feed.entries:
-            # WordPress lists password-protected posts that readers can't open.
-            if entry.get("title", "").startswith("Protected:"):
-                continue
 
-            published = None
-            if hasattr(entry, "published"):
-                try:
-                    published = parsedate_to_datetime(entry.published)
-                except Exception:
-                    pass
-            if published is None and hasattr(entry, "updated"):
-                try:
-                    published = parsedate_to_datetime(entry.updated)
-                except Exception:
-                    pass
-            if published is None:
-                published = datetime.now(timezone.utc)
-
-            if published.tzinfo is None:
-                published = published.replace(tzinfo=timezone.utc)
-
-            summary = entry.get("summary", entry.get("description", ""))
-            summary = re.sub(r"<[^>]+>", "", summary).strip()
-            summary = html.unescape(summary)
-            summary = summary[:200].rsplit(" ", 1)[0] if len(summary) > 200 else summary
-
-            link = entry.get("link", "")
-            if not link or not link.startswith("http"):
-                # Podcast feeds often lack <link>; use enclosure URL instead
-                enclosures = entry.get("enclosures", [])
-                if enclosures:
-                    link = enclosures[0].get("href", "#")
-                else:
-                    link = "#"
-            # If link points to a media file, use source_url as a landing page
-            if link.endswith((".mp3", ".m4a", ".wav")) and source.get("source_url"):
-                link = source["source_url"]
-
-            articles.append({
-                "title": entry.get("title", "Untitled"),
-                "link": link,
-                "published": to_nl_time(published),
-                "source_name": source["name"],
-                "source_slug": source["slug"],
-                "summary": summary,
-            })
-
+def fetch_articles(sources, cached_links=None):
+    """Fetch all sources in parallel. Returns (articles, {slug: error})."""
+    cached_links = cached_links or set()
+    articles, errors = [], {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = pool.map(lambda s: fetch_source(s, cached_links), sources)
+        for source, (items, error) in zip(sources, results):
+            if error:
+                print(f"  {source['name']}: ERROR {error}")
+                errors[source["slug"]] = error
+            else:
+                print(f"  {source['name']}: {len(items)} items")
+            articles.extend(items)
     articles.sort(key=lambda a: a["published"], reverse=True)
-    return articles
-
-
-CACHE_PATH = "data/articles.json"
+    return articles, errors
 
 
 def load_cache():
@@ -237,42 +263,88 @@ def save_cache(articles):
     print(f"Saved {len(articles)} articles to cache.")
 
 
-def _dedup_key(article):
-    """Return a dedup key: (title, published, source_slug) for shared-link sources, else link."""
-    pub = article["published"]
-    if isinstance(pub, datetime):
-        pub = pub.isoformat()
-    return (article["title"], pub, article["source_slug"])
+def _link_key(article, shared_links):
+    """Dedup key by normalized URL.
+
+    Articles without a link of their own (podcast episodes that all point to
+    one landing page) fall back to exact source + title + publish time.
+    """
+    link = article["link"]
+    if link == "#" or link in shared_links:
+        return (article["source_slug"], article["title"], article["published"].isoformat())
+    return (article["source_slug"], normalize_link(link))
 
 
-def merge_articles(cached, fresh):
-    """Merge fresh articles into cached, deduplicating by content."""
-    seen = {_dedup_key(a) for a in cached}
-    merged = list(cached)
-    new_count = 0
-    for article in fresh:
-        key = _dedup_key(article)
-        if key not in seen:
-            seen.add(key)
-            merged.append(article)
+def _repost_key(article, news_slugs):
+    """Same source, title and summary: a repost of the same story under a new URL.
+
+    Only applies to news outlets. Municipal and government sources repeat
+    notices word for word ("Flushing Notice", "Environmental Assessment
+    Bulletin") for genuinely separate events.
+    """
+    if not article["summary"] or article["source_slug"] not in news_slugs:
+        return None
+    norm = lambda text: re.sub(r"\W+", " ", text.lower()).strip()
+    return (article["source_slug"], norm(article["title"]), norm(article["summary"]))
+
+
+def merge_articles(cached, fresh, sources):
+    """Merge fresh articles into the archive, collapsing duplicates.
+
+    Two articles are the same story when they share a normalized link, or a
+    news source, title and summary within REPOST_WINDOW. Links shared by many episodes
+    (podcast landing pages) match on title and exact time instead. The first-seen publish
+    time is kept; the most recently seen title and summary win, so headline
+    edits ("UPDATE: ...") replace the old headline instead of duplicating it.
+    The cached archive runs through the same pass, cleaning up older duplicates.
+    """
+    shared_links = {s["source_url"] for s in sources if s.get("source_url")}
+    news_slugs = {s["slug"] for s in sources if s.get("type", "news") == "news"}
+    merged = []
+    by_link = {}
+    by_repost = {}
+    new_count = collapsed = 0
+
+    for is_fresh, article in [(False, a) for a in cached] + [(True, a) for a in fresh]:
+        lkey = _link_key(article, shared_links)
+        rkey = _repost_key(article, news_slugs)
+        match = by_link.get(lkey)
+        if match is None and rkey:
+            for other in by_repost.get(rkey, ()):
+                if abs(other["published"] - article["published"]) <= REPOST_WINDOW:
+                    match = other
+                    break
+        if match is not None:
+            if not is_fresh:
+                collapsed += 1
+            if article["title"] != match["title"] or article["summary"] != match["summary"]:
+                match["title"] = article["title"]
+                match["summary"] = article["summary"] or match["summary"]
+            by_link.setdefault(lkey, match)
+            continue
+        merged.append(article)
+        by_link[lkey] = article
+        if rkey:
+            by_repost.setdefault(rkey, []).append(article)
+        if is_fresh:
             new_count += 1
+
+    if collapsed:
+        print(f"Collapsed {collapsed} duplicate articles already in the archive.")
     print(f"Merged {new_count} new articles ({len(merged)} total).")
     return merged
 
 
 def serialize_articles(articles):
     """Convert articles to JSON-serializable format."""
-    serialized = []
-    for a in articles:
-        serialized.append({
-            "title": a["title"],
-            "link": a["link"],
-            "published": a["published"].isoformat() if isinstance(a["published"], datetime) else a["published"],
-            "source_name": a["source_name"],
-            "source_slug": a["source_slug"],
-            "summary": a["summary"],
-        })
-    return serialized
+    return [{
+        "title": a["title"],
+        "link": a["link"],
+        "published": a["published"].isoformat(),
+        "source_name": a["source_name"],
+        "source_slug": a["source_slug"],
+        "summary": a["summary"],
+    } for a in articles]
 
 
 def deserialize_articles(raw):
@@ -284,8 +356,8 @@ def deserialize_articles(raw):
             pub = datetime.fromisoformat(pub)
         articles.append({
             "title": a["title"],
-            "link": a["link"],
-            "published": pub,
+            "link": clean_link(a["link"]),
+            "published": to_nl_time(pub),
             "source_name": a["source_name"],
             "source_slug": a["source_slug"],
             "summary": a.get("summary", ""),
@@ -293,42 +365,88 @@ def deserialize_articles(raw):
     return articles
 
 
-def build_site(articles, sources):
-    env = Environment(loader=FileSystemLoader("templates"), autoescape=True)
-    template = env.get_template("index.html")
+def source_health(articles, sources, errors, now):
+    """Per-source status: newest article, fetch error, and whether it looks stale."""
+    newest = {}
+    for a in articles:
+        slug = a["source_slug"]
+        if slug not in newest or a["published"] > newest[slug]:
+            newest[slug] = a["published"]
 
+    health = []
+    for s in sources:
+        limit = s.get("stale_days", STALE_DAYS.get(s.get("type", "news"), 14))
+        last = newest.get(s["slug"])
+        age_days = (now - last).days if last else None
+        health.append({
+            "name": s["name"],
+            "slug": s["slug"],
+            "type": s.get("type", "news"),
+            "newest": last,
+            "age_days": age_days,
+            "stale_days": limit,
+            "stale": age_days is None or age_days > limit,
+            "error": errors.get(s["slug"]),
+        })
+    return health
+
+
+def write_health_report(health):
+    """Write a markdown report of stale sources for CI to turn into an issue.
+
+    The file only exists when at least one source is stale.
+    """
+    stale = [h for h in health if h["stale"]]
+    if os.path.exists(HEALTH_REPORT_PATH):
+        os.remove(HEALTH_REPORT_PATH)
+    if not stale:
+        print("All sources healthy.")
+        return
+    lines = [
+        "These sources have had no new articles for longer than expected.",
+        "",
+        "| Source | Newest article | Threshold | Current fetch |",
+        "|---|---|---|---|",
+    ]
+    for h in stale:
+        newest = f"{h['newest']:%Y-%m-%d} ({h['age_days']} days ago)" if h["newest"] else "never"
+        fetch = f"`{h['error']}`" if h["error"] else "OK (no new items)"
+        lines.append(f"| {h['name']} (`{h['slug']}`) | {newest} | {h['stale_days']} days | {fetch} |")
+    lines += ["", "This issue is updated automatically and closes when all sources recover."]
+    with open(HEALTH_REPORT_PATH, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"STALE: {', '.join(h['slug'] for h in stale)}")
+
+
+def build_site(articles, sources, health):
+    env = Environment(loader=FileSystemLoader("templates"), autoescape=True)
     now = to_nl_time(datetime.now(timezone.utc))
 
     # Cache-busting hash from CSS file content
-    import hashlib
     with open("static/style.css", "rb") as f:
         css_hash = hashlib.md5(f.read()).hexdigest()[:8]
 
     # Only show last 7 calendar days on the main page (today + 6 previous days)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     cutoff = today_start - timedelta(days=6)
-    recent = [a for a in articles if a["published"] >= cutoff]
-    recent.sort(key=lambda a: a["published"], reverse=True)
+    recent = sorted((a for a in articles if a["published"] >= cutoff),
+                    key=lambda a: a["published"], reverse=True)
+    articles_by_date = [(label, list(group)) for label, group in
+                        groupby(recent, key=lambda a: a["published"].strftime("%A, %B %-d"))]
 
-    # Group articles by date for display
-    from itertools import groupby as itertools_groupby
-    articles_by_date = []
-    for date_key, group in itertools_groupby(recent, key=lambda a: a["published"].strftime("%A, %B %-d")):
-        articles_by_date.append((date_key, list(group)))
-
-    today_label = now.strftime("%A, %B %-d")
-
-    html = template.render(articles_by_date=articles_by_date, sources=sources, updated=now, css_hash=css_hash, today_label=today_label)
+    context = {"sources": sources, "css_hash": css_hash}
 
     os.makedirs("output", exist_ok=True)
-    with open("output/index.html", "w") as f:
-        f.write(html)
-
-    # Render search page
-    search_template = env.get_template("search.html")
-    search_html = search_template.render(sources=sources, css_hash=css_hash)
-    with open("output/search.html", "w") as f:
-        f.write(search_html)
+    pages = {
+        "index.html": env.get_template("index.html").render(
+            articles_by_date=articles_by_date, updated=now,
+            today_label=now.strftime("%A, %B %-d"), **context),
+        "search.html": env.get_template("search.html").render(**context),
+        "status.html": env.get_template("status.html").render(health=health, updated=now, **context),
+    }
+    for name, page in pages.items():
+        with open(f"output/{name}", "w") as f:
+            f.write(page)
 
     # Split archive into per-year JSON files for search page
     # Clean out stale data files first
@@ -338,18 +456,13 @@ def build_site(articles, sources):
     os.makedirs(data_dir)
     by_year = {}
     for a in articles:
-        pub = a["published"]
-        if isinstance(pub, str):
-            y = int(pub[:4])
-        else:
-            y = pub.year
-        by_year.setdefault(y, []).append(a)
+        by_year.setdefault(a["published"].year, []).append(a)
 
     years_index = []
-    for y in sorted(by_year.keys(), reverse=True):
-        year_articles = serialize_articles(by_year[y]) if isinstance(by_year[y][0]["published"], datetime) else by_year[y]
+    for y in sorted(by_year, reverse=True):
+        year_articles = serialize_articles(by_year[y])
         with open(f"output/data/{y}.json", "w") as f:
-            json.dump(year_articles, f, default=str)
+            json.dump(year_articles, f, separators=(",", ":"))
         years_index.append({"year": y, "count": len(year_articles)})
 
     with open("output/data/years.json", "w") as f:
@@ -367,22 +480,20 @@ def build_site(articles, sources):
 def main():
     sources = load_sources()
 
-    # Load existing cache
-    cached_raw = load_cache()
-    cached = deserialize_articles(cached_raw)
+    cached = deserialize_articles(load_cache())
 
-    # Fetch fresh articles from RSS (pass cached links so scrapers skip known entries)
-    cached_links = {a["link"] for a in cached}
-    fresh = fetch_articles(sources, cached_links)
+    # Pass cached links so scrapers skip releases they already have
+    cached_links = {normalize_link(a["link"]) for a in cached if a["link"] != "#"}
+    print(f"Fetching {len(sources)} sources...")
+    fresh, errors = fetch_articles(sources, cached_links)
 
-    # Merge fresh into cache (dedup by URL)
-    all_articles = merge_articles(cached, fresh)
-
-    # Save the full archive back to cache
+    all_articles = merge_articles(cached, fresh, sources)
     save_cache(serialize_articles(all_articles))
 
-    # Build the site (7-day view)
-    build_site(all_articles, sources)
+    now = to_nl_time(datetime.now(timezone.utc))
+    health = source_health(all_articles, sources, errors, now)
+    build_site(all_articles, sources, health)
+    write_health_report(health)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>source status · a good feed of nl news</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css?v={{ css_hash }}">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icons/icon-192.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icons/icon-192-light.png">
+  <script>
+    (function() {
+      var theme = localStorage.getItem('theme');
+      if (theme) document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-bar">
+      <a class="icon-btn" href="./" aria-label="Back to feed" title="Back to feed"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></a>
+    </div>
+    <h1 class="brand"><a href="./"><span class="brand-small">a</span> good feed <span class="brand-small">of nl news</span></a></h1>
+    <div class="dateline"><span class="dateline-date">Source status</span></div>
+  </header>
+
+  <main>
+    <p class="status-intro">
+      {{ health | rejectattr('stale') | list | length }} of {{ health | length }} sources are publishing normally.
+      Checked {{ updated.strftime('%B %-d at %-I:%M %p %Z') }}.
+    </p>
+    <table class="status-table">
+      <thead>
+        <tr><th>Source</th><th>Newest article</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for h in health | sort(attribute='stale', reverse=True) %}
+        <tr class="{{ 'is-stale' if h.stale else '' }}">
+          <td><img class="source-logo" src="logos/{{ h.slug }}.png" alt="" onerror="this.onerror=null;this.src='icons/icon-192-light.png'"> {{ h.name }}</td>
+          <td>
+            {% if h.newest %}{{ h.newest.strftime('%b %-d, %Y') }}
+            <span class="status-age">({{ 'today' if h.age_days == 0 else h.age_days ~ 'd ago' }})</span>
+            {% else %}never{% endif %}
+          </td>
+          <td>
+            {% if h.error %}<span class="status-badge status-bad" title="{{ h.error }}">Fetch failing</span>
+            {% elif h.stale %}<span class="status-badge status-warn">Quiet &gt; {{ h.stale_days }}d</span>
+            {% else %}<span class="status-badge">OK</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+
+  <footer>
+    <p><a href="./">Back to the feed</a></p>
+  </footer>
+</body>
+</html>

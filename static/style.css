@@ -1,5 +1,5 @@
 /* ==========================================================
-   a good feed of news
+   a good feed of nl news
    Newspaper style: white page, near-black ink, thin rules,
    serif headlines, small sans-serif labels.
    ========================================================== */
@@ -154,14 +154,23 @@ body {
 
 .brand {
   text-align: center;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: clamp(1.5rem, 5.5vw, 2.9rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  padding: 0.2rem 0 0.6rem;
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 400;
+  font-size: clamp(2.3rem, 9vw, 4.4rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  padding: 0.1rem 0 0.6rem;
 }
-.brand a { color: var(--text); text-decoration: none; }
+.brand a {
+  color: var(--text);
+  text-decoration: none;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.25em;
+}
+.brand-small { font-size: 0.5em; }
 
 .dateline {
   display: flex;
@@ -679,6 +688,32 @@ main {
   color: var(--text);
   font-weight: 700;
 }
+
+/* ===== Source status ===== */
+.status-intro { font-family: var(--sans); font-size: 0.85rem; color: var(--text-muted); margin: 1rem 0 0.6rem; }
+.status-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.9rem; }
+.status-table th {
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.4rem;
+  border-top: 2px solid var(--rule-heavy);
+  border-bottom: 1px solid var(--rule);
+}
+.status-table td { padding: 0.4rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.status-table td .source-logo { display: inline-block; vertical-align: -0.2em; margin: 0 0.35rem 0 0; }
+.status-age { color: var(--text-faint); font-size: 0.8rem; }
+.status-badge {
+  font-size: 0.72rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--rule);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.status-warn { border-color: var(--alert-watch); color: var(--alert-watch); }
+.status-bad { border-color: var(--alert-warning); color: var(--alert-warning); font-weight: 700; }
 
 /* ===== Footer ===== */
 footer {

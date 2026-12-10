@@ -1,7 +1,7 @@
 [
   { "name": "CBC", "slug": "cbc", "feed_url": "https://www.cbc.ca/webfeed/rss/rss-canada-newfoundland", "type": "news" },
   { "name": "NTV", "slug": "ntv", "feed_url": "https://ntv.ca/feed/", "type": "news" },
-  { "name": "SaltWire", "slug": "saltwire", "feed_url": "https://www.saltwire.com/category/newfoundland-labrador/feed.xml", "type": "news" },
+  { "name": "The Telegram", "slug": "saltwire", "wp_api_url": "https://thetelegram.com/wp-json/wp/v2/posts?categories=25817&per_page=30", "type": "news" },
   { "name": "Shoreline", "slug": "shoreline", "feed_url": "https://theshoreline.ca/feed/", "type": "news", "default": false },
   { "name": "The Independent", "slug": "independent", "feed_url": "https://theindependent.ca/feed/", "type": "news" },
   { "name": "VOCM", "slug": "vocm", "feed_url": "https://vocm.com/feed/", "type": "news" },
@@ -12,7 +12,7 @@
   { "name": "Uncle Gnarley", "slug": "unclegnarley", "feed_url": "https://unclegnarley.ca/feed/", "type": "blog", "default": true },
   { "name": "MUN Gazette", "slug": "mungazette", "feed_url": "https://gazette.mun.ca/feed/", "type": "institution" },
   { "name": "College of the North Atlantic", "slug": "cna", "feed_url": "https://www.cna.nl.ca/rss/news-feed.aspx", "type": "institution" },
-  { "name": "City of St. John's", "slug": "stjohns", "api_url": "https://www.stjohns.ca/Modules/NewsModule/services/getTopFiveNews.ashx?limit=20&lang=en", "type": "municipal" },
+  { "name": "City of St. John's", "slug": "stjohns", "feed_url": "https://www.stjohns.ca/news/rss", "type": "municipal" },
   { "name": "City of Corner Brook", "slug": "cornerbrook", "feed_url": "https://www.cornerbrook.com/feed/", "type": "municipal" },
   { "name": "Town of Grand Falls-Windsor", "slug": "grandfallswindsor", "feed_url": "https://grandfallswindsor.com/feed/", "type": "municipal" },
   { "name": "Town of Happy Valley-Goose Bay", "slug": "hvgb", "feed_url": "https://townhvgb.com/feed/", "type": "municipal" },
