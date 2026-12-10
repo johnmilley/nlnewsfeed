@@ -1,32 +1,32 @@
 # Service Worker & PWA
 
-The file `static/sw.js` is a **service worker** — a JavaScript file that runs in the background, separate from the web page. It intercepts network requests and can serve cached responses, enabling offline support.
+The file `static/sw.js` is a **service worker**: a JavaScript file that runs in the background, separate from the web page. It sits between the page and the network, and can answer requests from saved copies. That's what makes the site work offline.
 
-Combined with `static/manifest.json`, this makes the site a **Progressive Web App (PWA)** — users can "install" it to their home screen and use it like a native app.
+Together with `static/manifest.json`, this makes the site a **Progressive Web App (PWA)**: readers can "install" it to their home screen and use it like an app.
 
 ---
 
 ## How the service worker is registered
 
-In `templates/index.html`, at the bottom:
+In `templates/index.html`:
 
 ```js
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js');
+  navigator.serviceWorker.register('sw.js');
 }
 ```
 
-The `if` check ensures it only runs in browsers that support service workers. Registration tells the browser to download and install `sw.js`.
+The `if` check means it only runs in browsers that support service workers. The path is relative (`sw.js`, not `/sw.js`) because the site lives in a subfolder on GitHub Pages: `johnmilley.github.io/nlnewsfeed/`.
 
 ---
 
 ## The three lifecycle events
 
-### 1. `install` — first time setup
+### 1. `install`: first-time setup
 
 ```js
-var CACHE = 'goodfeed-v1';
-var PRECACHE = ['/', '/style.css'];
+var CACHE = 'goodfeed-v3';
+var PRECACHE = ['./', 'search.html', 'style.css', 'manifest.json'];
 
 self.addEventListener('install', function(e) {
   e.waitUntil(
@@ -38,13 +38,13 @@ self.addEventListener('install', function(e) {
 });
 ```
 
-- Opens a named cache (`'goodfeed-v1'`)
-- Downloads and stores the homepage and stylesheet
-- `self.skipWaiting()` activates immediately instead of waiting for all tabs to close
+- Opens a named cache (`'goodfeed-v3'`)
+- Downloads and saves the main pages and the stylesheet
+- `self.skipWaiting()` starts using the new version right away instead of waiting for every tab to close
 
-**`e.waitUntil()`** tells the browser "don't finish installing until this async operation completes." Without it, the browser might consider installation done before caching finishes.
+**`e.waitUntil()`** tells the browser "don't finish installing until this is done". Without it, installation could finish before the files were saved.
 
-### 2. `activate` — cleanup old caches
+### 2. `activate`: clean up old caches
 
 ```js
 self.addEventListener('activate', function(e) {
@@ -60,59 +60,80 @@ self.addEventListener('activate', function(e) {
 });
 ```
 
-When the cache name changes (e.g., from `'goodfeed-v1'` to `'goodfeed-v2'`), this deletes all old caches. `self.clients.claim()` makes the new service worker take control of all open tabs immediately.
+When the cache name changes (say from `'goodfeed-v2'` to `'goodfeed-v3'`), this deletes the old caches. `self.clients.claim()` lets the new service worker take over open tabs immediately.
 
-**Concepts:** `Promise.all()` runs multiple async operations in parallel and waits for all to complete. `.filter()` and `.map()` are array methods chained together — filter to the old caches, then map each one to a delete operation.
+**Concepts:** `Promise.all()` waits for several async jobs at once. `.filter()` and `.map()` are chained: first keep only the old caches, then turn each into a delete.
 
-### 3. `fetch` — intercepting requests
+### 3. `fetch`: answering requests
 
 ```js
 self.addEventListener('fetch', function(e) {
-  if (e.request.mode === 'navigate') {
-    // HTML pages: network-first
-    e.respondWith(
-      fetch(e.request).then(function(resp) {
-        var clone = resp.clone();
-        caches.open(CACHE).then(function(cache) { cache.put(e.request, clone); });
-        return resp;
-      }).catch(function() {
-        return caches.match(e.request);
-      })
-    );
-  } else {
-    // Assets (CSS, images): cache-first
+  var url = new URL(e.request.url);
+
+  // Leave other websites (such as the weather API) to the browser.
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  if (e.request.destination === 'image' || e.request.destination === 'font') {
+    // Logos and icons rarely change: use the saved copy first.
     e.respondWith(
       caches.match(e.request).then(function(cached) {
         return cached || fetch(e.request).then(function(resp) {
-          var clone = resp.clone();
-          caches.open(CACHE).then(function(cache) { cache.put(e.request, clone); });
+          saveResponse(e, e.request, resp);
           return resp;
         });
       })
     );
+    return;
   }
+
+  // Pages, styles and article data: try the network, fall back to the saved copy.
+  var key = url.origin + url.pathname;
+  e.respondWith(
+    fetch(e.request).then(function(resp) {
+      saveResponse(e, key, resp);
+      return resp;
+    }).catch(function() {
+      return caches.match(key);
+    })
+  );
 });
 ```
 
-Two strategies based on what's being requested:
+Two strategies, depending on what's requested:
 
-**Network-first (HTML pages):** Try the network. If it works, cache the response and return it. If the network fails (offline), fall back to the cached version. This ensures users always get fresh news when online.
+**Network-first (pages, CSS, article data):** try the network. If it works, save a copy and return it. If the reader is offline, return the saved copy. Readers always get fresh news when they're online.
 
-**Cache-first (CSS, images, etc.):** Check the cache first. If found, return it immediately (fast!). If not cached, fetch from the network and cache it for next time. Assets change rarely, so caching them is safe.
+**Cache-first (images):** use the saved copy if there is one; it's instant. Otherwise download it and save it for next time. Logos rarely change, so this is safe.
 
-**Why `resp.clone()`?** A response body can only be read once. Since we need to both cache it *and* return it to the page, we clone it — one copy for the cache, one for the browser.
+**Other websites are left alone.** Requests to the weather services go straight to the network. The page handles those itself (see the weather section in [02-javascript.md](02-javascript.md)).
+
+**Why `key` drops the query string:** the page loads `style.css?v=1a2b3c4d`, and the `?v=` part changes whenever the CSS changes. Saving under the plain path keeps one copy instead of a new one each time.
+
+```js
+function saveResponse(e, key, resp) {
+  if (!resp.ok) return;
+  var clone = resp.clone();
+  e.waitUntil(
+    caches.open(CACHE).then(function(cache) {
+      return cache.put(key, clone);
+    })
+  );
+}
+```
+
+**Why `resp.clone()`?** A response can only be read once. We need to save it *and* hand it to the page, so we make a copy: one for the cache, one for the browser. Error responses (`!resp.ok`) are never saved.
 
 ---
 
 ## The PWA manifest
 
-`static/manifest.json` tells the browser how to behave when the site is "installed":
+`static/manifest.json` tells the browser how the installed app should look:
 
 ```json
 {
-  "name": "Good Feed: NL News",
-  "short_name": "Good Feed",
-  "start_url": "/",
+  "name": "a good feed of nl news",
+  "short_name": "good feed",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111111",
@@ -120,12 +141,12 @@ Two strategies based on what's being requested:
 }
 ```
 
-- `display: "standalone"` — hides the browser's address bar, making it look like a native app
-- `theme_color` — colors the status bar on mobile
-- `icons` — used on the home screen; `"purpose": "maskable"` variants adapt to different icon shapes across devices
+- `display: "standalone"`: hides the browser's address bar, so it looks like an app
+- `theme_color`: colours the status bar on phones
+- `icons`: used on the home screen; `"purpose": "maskable"` versions adapt to different icon shapes on different phones
 
 ---
 
 ## Key takeaway
 
-Service workers are powerful but conceptually simple: they sit between your page and the network, and you write rules for how to handle each request. The Cache API gives you a programmatic way to store and retrieve responses — think of it as `localStorage` but for full HTTP responses instead of just strings.
+Service workers are powerful but simple at heart: they sit between your page and the network, and you write the rules for each request. The Cache API is like `localStorage`, but for whole web responses instead of strings.

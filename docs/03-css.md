@@ -9,21 +9,21 @@ The site's styles are in `static/style.css`. This document walks through the key
 ```css
 :root {
   --bg: #ffffff;
-  --text: #111111;
-  --link: #111111;
-  --border: #dddddd;
+  --text: #121212;
+  --text-muted: #5a5a5a;
+  --rule: #e2e2e2;
   /* ... */
 }
 
 [data-theme="dark"] {
-  --bg: #111111;
-  --text: #e0e0e0;
-  --link: #e0e0e0;
-  --border: #333333;
+  --bg: #121212;
+  --text: #ececec;
+  --text-muted: #a8a8a8;
+  --rule: #2e2e2e;
 }
 ```
 
-Custom properties (prefixed with `--`) are defined on `:root` (the `<html>` element) and used throughout the stylesheet with `var()`:
+Custom properties (names starting with `--`) are defined on `:root` (the `<html>` element) and used throughout the stylesheet with `var()`:
 
 ```css
 body {
@@ -32,67 +32,72 @@ body {
 }
 ```
 
-**Why this matters:** Instead of finding and changing every color value for dark mode, we just redefine the variables. The same `var(--bg)` reference automatically picks up the new value when `data-theme="dark"` is set on `<html>`.
+**Why this matters:** instead of finding and changing every colour for dark mode, we redefine the variables. Every `var(--bg)` picks up the new value as soon as `data-theme="dark"` is set on `<html>`.
 
 ---
 
 ## 2. Dark mode: three layers
 
-The CSS handles dark mode with three selectors, in priority order:
-
 ```css
 /* 1. Default (light) */
 :root { --bg: #ffffff; }
 
-/* 2. Explicit dark (user clicked the toggle) */
-[data-theme="dark"] { --bg: #111111; }
+/* 2. The reader chose dark with the toggle */
+[data-theme="dark"] { --bg: #121212; }
 
-/* 3. OS preference (user hasn't chosen, but their OS is in dark mode) */
+/* 3. The reader hasn't chosen, but their device is in dark mode */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #111111; }
+  :root:not([data-theme]) { --bg: #121212; }
 }
 ```
 
-The `:not([data-theme="light"])` selector means: "apply dark mode from OS preference, but only if the user hasn't explicitly chosen light mode." This gives manual choice priority over automatic detection.
+`:root:not([data-theme])` means "only when the reader hasn't picked a theme". Once they use the toggle, their choice wins over the device setting.
 
 ---
 
 ## 3. Flexbox layout
 
-The article rows use flexbox to align the timestamp, logo, and title in a single line:
+Each article row puts the time, the logo and the headline on one line:
 
 ```css
 .article-row {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.article-time {
+  flex-shrink: 0;
+  min-width: 4.2rem;
+  text-align: right;
 }
 ```
 
-- `display: flex` — makes child elements flow in a row
-- `align-items: center` — vertically centers items
-- `gap: 0.6rem` — spacing between items (cleaner than using margins)
-
-The timestamp and logo use `flex-shrink: 0` so they stay at their natural size while the title takes up remaining space.
+- `display: flex`: the children sit side by side in a row
+- `align-items: baseline`: lines up the bottoms of the text, so a small time and a large headline still look level
+- `gap`: space between items (simpler than margins)
+- `flex-shrink: 0`: the time never squeezes narrower; the headline takes the remaining space
 
 ---
 
 ## 4. Responsive design with `@media`
 
 ```css
-@media (max-width: 600px) {
-  .article-row {
-    font-size: 0.9rem;
-    gap: 0.4rem;
+@media (max-width: 640px) {
+  .dateline {
+    flex-direction: column;
+    text-align: center;
   }
-  .article-time {
-    min-width: 5.5rem;
-    font-size: 0.7rem;
-  }
+  .article-row { gap: 0.55rem; padding: 0.65rem 0; }
+  .article-time { min-width: 3.4rem; font-size: 0.68rem; }
+}
+
+@media (min-width: 1100px) {
+  .article-title { font-size: 1.1rem; }
 }
 ```
 
-`@media (max-width: 600px)` means "apply these styles only when the screen is 600px wide or less" (phones). The site reduces font sizes, padding, and spacing to fit smaller screens.
+`@media (max-width: 640px)` means "only when the screen is 640px wide or less" (phones). There, the date and weather stack instead of sitting side by side, and the spacing tightens. Wide screens get slightly larger headlines.
 
 ---
 
@@ -108,43 +113,63 @@ The timestamp and logo use `flex-shrink: 0` so they stay at their natural size w
 }
 ```
 
-This link is invisible until a keyboard user presses Tab. It then appears at the top of the page and lets them jump directly to the feed, skipping the header and filters. This is a standard accessibility pattern.
+This link sits off-screen until a keyboard user presses Tab. Then it appears at the top and lets them jump straight to the feed, past the header and source bar.
 
 ---
 
-## 6. Attribute selectors for state
+## 6. Classes on `<html>` as switches
+
+JavaScript adds classes to the `<html>` element, and the CSS reacts to them:
 
 ```css
-.filter-btn[aria-pressed="true"] {
-  opacity: 1;
-  font-weight: 600;
-  border-color: var(--text);
-}
-.filter-btn[aria-pressed="false"] {
-  opacity: 0.4;
+/* "Icons only" mode hides the source names in the bar */
+.minimal .filter-text { display: none; }
+
+/* The reader collapsed the source bar */
+.filters-collapsed .filters-inner { display: none; }
+.filters-collapsed .filters-expand { display: flex; }
+```
+
+The descendant selector `.minimal .filter-text` matches any `.filter-text` inside an element with the class `minimal`. One class on `<html>` changes the whole page.
+
+The source buttons work the same way: JavaScript adds `.dimmed` and `.active`, and the CSS styles them:
+
+```css
+.filter-btn.dimmed { opacity: 0.4; }
+.filter-btn.active { font-weight: 700; border-bottom-color: var(--rule-heavy); }
+```
+
+---
+
+## 7. Respecting reduced motion
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn.attention { animation: none; }
 }
 ```
 
-Instead of toggling CSS classes, the filter buttons use `aria-pressed` — an accessibility attribute that already tracks whether a button is active. The CSS reads that attribute directly with `[aria-pressed="true"]`. This avoids maintaining separate "visual state" and "accessibility state."
+Some readers ask their device for less motion. This media query turns animations off for them.
 
 ---
 
-## 7. Box model reset
+## 8. Box model reset
 
 ```css
 * { margin: 0; padding: 0; box-sizing: border-box; }
 ```
 
-- Removes default browser margins/padding from all elements (which vary between browsers)
-- `box-sizing: border-box` makes `width` include padding and borders, which is more intuitive than the default (`content-box`)
+- Removes the browser's default margins and padding (which differ between browsers)
+- `box-sizing: border-box` makes `width` include padding and borders, which is easier to reason about than the default (`content-box`)
 
 ---
 
-## 8. Units used
+## 9. Units used
 
 | Unit | Used for | Meaning |
 |------|----------|---------|
 | `rem` | Font sizes, padding, gaps | Relative to the root font size (usually 16px) |
-| `px` | Logo dimensions, borders | Exact pixel values |
-| `%` | Skip link positioning | Relative to parent |
-| `vw` | Settings panel width on mobile | Viewport (screen) width |
+| `em` | Parts of the masthead | Relative to the element's own font size |
+| `px` | Logos, borders, icon buttons | Exact pixel values |
+| `%` | Skip link and tip positions | Relative to the parent |
+| `vw` | Masthead size, picker width | Viewport (screen) width |
