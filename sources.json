@@ -1,7 +1,7 @@
 [
   { "name": "CBC", "slug": "cbc", "feed_url": "https://www.cbc.ca/webfeed/rss/rss-canada-newfoundland", "type": "news" },
   { "name": "NTV", "slug": "ntv", "feed_url": "https://ntv.ca/feed/", "type": "news" },
-  { "name": "The Telegram", "slug": "saltwire", "wp_api_url": "https://thetelegram.com/wp-json/wp/v2/posts?categories=25817&per_page=30", "type": "news" },
+  { "name": "The Telegram", "slug": "saltwire", "wp_api_url": "https://thetelegram.com/wp-json/wp/v2/posts?categories=25817,294&per_page=30", "type": "news" },
   { "name": "Shoreline", "slug": "shoreline", "feed_url": "https://theshoreline.ca/feed/", "type": "news", "default": false },
   { "name": "The Independent", "slug": "independent", "feed_url": "https://theindependent.ca/feed/", "type": "news" },
   { "name": "VOCM", "slug": "vocm", "feed_url": "https://vocm.com/feed/", "type": "news" },
