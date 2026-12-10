@@ -43,7 +43,7 @@
       <a class="icon-btn" href="search.html" aria-label="Search archive" title="Search archive"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></a>
       <div class="header-toggles">
         <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-        <span class="settings-wrap">
+        <span class="settings-wrap tip-anchor">
           <button id="settings-toggle" class="icon-btn" aria-label="Choose sources" title="Choose sources" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.902 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291a1.873 1.873 0 0 0-1.116-2.693l-.318-.094c-.835-.246-.835-1.428 0-1.674l.319-.094a1.873 1.873 0 0 0 1.115-2.692l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.116l.094-.318z"/></svg></button>
         </span>
       </div>
@@ -67,6 +67,7 @@
   </nav>
 
   <p id="empty-state" class="empty-state" hidden>Add feeds by clicking the gear.</p>
+  <p id="new-note" class="new-note" hidden></p>
 
   <main id="feed" role="feed" aria-label="News articles">
     {% for date_label, group in articles_by_date %}
@@ -107,10 +108,37 @@
   </footer>
 
   <script>
+    // First-visit tips: a small label beside a control, shown until the reader
+    // uses the control, taps the tip, or closes it.
+    function firstTip(key, text, side, onGo) {
+      var seenKey = 'tipSeen:' + key;
+      if (localStorage.getItem(seenKey)) return null;
+      var tip = document.createElement('span');
+      tip.className = 'first-tip first-tip-' + side;
+      var go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'first-tip-go';
+      go.textContent = text;
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'first-tip-close';
+      close.setAttribute('aria-label', 'Dismiss tip');
+      close.textContent = '\u00D7';
+      tip.appendChild(go);
+      tip.appendChild(close);
+      tip.dismiss = function() {
+        localStorage.setItem(seenKey, '1');
+        tip.remove();
+      };
+      go.addEventListener('click', function(e) { e.stopPropagation(); tip.dismiss(); onGo(); });
+      close.addEventListener('click', function(e) { e.stopPropagation(); tip.dismiss(); });
+      return tip;
+    }
+
     (function() {
       var root = document.documentElement;
       var allSlugs = [{% for source in sources %}'{{ source.slug }}'{% if not loop.last %}, {% endif %}{% endfor %}];
-      var defaultSlugs = [{% for source in sources %}{% if source.type == 'news' and source.default != false %}'{{ source.slug }}', {% endif %}{% endfor %}];
+      var defaultSlugs = [{% for source in sources %}{% if source.default == true or (source.type == 'news' and source.default != false) %}'{{ source.slug }}', {% endif %}{% endfor %}];
       var newsSlugs = [{% for source in sources %}{% if source.type == 'news' %}'{{ source.slug }}', {% endif %}{% endfor %}];
       var blogSlugs = [{% for source in sources %}{% if source.type == 'blog' %}'{{ source.slug }}', {% endif %}{% endfor %}];
       var podcastSlugs = [{% for source in sources %}{% if source.type == 'podcast' %}'{{ source.slug }}', {% endif %}{% endfor %}];
@@ -311,6 +339,14 @@
 
       settingsToggle.addEventListener('click', showSourcePicker);
 
+      if (!stored) {
+        var sourcesTip = firstTip('sources', 'News sources', 'left', function() { settingsToggle.click(); });
+        if (sourcesTip) {
+          settingsWrap.appendChild(sourcesTip);
+          settingsToggle.addEventListener('click', function() { sourcesTip.dismiss(); });
+        }
+      }
+
       // --- Visited links ---
       var visited = JSON.parse(localStorage.getItem('visited') || '[]');
       var visitedSet = new Set(visited);
@@ -326,6 +362,39 @@
           a.classList.add('visited');
         });
       });
+
+      // --- New since last visit ---
+      // A story counts as new if it was published after the reader last left the page.
+      var LAST_VISIT_KEY = 'lastVisit';
+      var lastVisit = parseInt(localStorage.getItem(LAST_VISIT_KEY) || '0', 10);
+      function markVisit() { localStorage.setItem(LAST_VISIT_KEY, String(Date.now())); }
+      document.addEventListener('visibilitychange', function() { if (document.hidden) markVisit(); });
+      window.addEventListener('pagehide', markVisit);
+      if (!lastVisit) markVisit();
+
+      if (lastVisit) {
+        document.querySelectorAll('.article-row').forEach(function(row) {
+          var t = Date.parse(row.querySelector('.article-time').getAttribute('datetime'));
+          if (t > lastVisit) {
+            row.classList.add('is-new');
+            var badge = document.createElement('span');
+            badge.className = 'new-badge';
+            badge.textContent = 'New';
+            var title = row.querySelector('.article-title');
+            title.insertBefore(badge, title.firstChild);
+          }
+        });
+      }
+
+      var newNote = document.getElementById('new-note');
+      function updateNewNote() {
+        var n = 0;
+        document.querySelectorAll('.article-row.is-new').forEach(function(row) {
+          if (row.style.display !== 'none') n++;
+        });
+        newNote.textContent = n === 1 ? '1 new story since your last visit' : n + ' new stories since your last visit';
+        newNote.hidden = n === 0;
+      }
 
       // --- Collapsible source bar, remembered between visits ---
       var collapseBtn = document.querySelector('.filters-collapse');
@@ -397,6 +466,7 @@
         });
 
         updateEmptyState();
+        updateNewNote();
         // The collapsed bar still says what is being shown.
         filtersSummary.textContent = viewMode === 'all'
           ? 'Sources \u00B7 ' + enabledSources.length
@@ -811,12 +881,21 @@
         return node;
       }
 
+      var townTip = stored ? null : firstTip('town', 'Set home town', 'below', function() { showPicker(); });
+
       function addButton(label) {
         var btn = el('button', 'weather-add', label);
         btn.type = 'button';
         btn.setAttribute('aria-label', 'Choose weather locations');
-        btn.addEventListener('click', showPicker);
-        return btn;
+        btn.addEventListener('click', function() {
+          if (townTip) { townTip.dismiss(); townTip = null; }
+          showPicker();
+        });
+        if (!townTip || localStorage.getItem('tipSeen:town')) return btn;
+        var wrap = el('span', 'tip-anchor');
+        wrap.appendChild(btn);
+        wrap.appendChild(townTip);
+        return wrap;
       }
 
       function render(cache, failed) {

@@ -51,13 +51,14 @@ Article text must never be committed to this public repo or served by the site. 
 **Adding a news source**: add an entry to `sources.json` with `name`, `slug`, `feed_url`
 (or `scrape_url` / `api_url` for the special cases), and a `type`
 (`news`, `blog`, `podcast`, `government`, `institution`, `municipal`). Place a matching
-logo at `static/logos/<slug>.png`. `type` drives grouping in the source picker; only
-`news` sources are enabled by default in the UI, unless the entry sets `"default": false`.
+logo at `static/logos/<slug>.png`. `type` drives grouping in the source picker. On first load, `news` sources
+are enabled unless the entry sets `"default": false`; other types are enabled only with `"default": true`.
 
 **Frontend** (`templates/index.html`, `templates/search.html`): self-contained — inline JS
 handles dark/light theme toggle (localStorage), visited-link tracking (localStorage, capped
-at 500), per-source filtering (collapsible source bar, "icons only" mode), a weather strip (open-meteo API, localStorage city list,
-cached) with Environment Canada warnings for the chosen towns (api.weather.gc.ca), NL clock, auto-refresh on return after 15 min, and service-worker registration.
+at 500), per-source filtering (collapsible source bar, "icons only" mode), "new since last visit"
+marks (localStorage `lastVisit`), a weather strip (open-meteo API, localStorage city list,
+cached) with Environment Canada warnings for the chosen towns (api.weather.gc.ca), first-visit tips beside the gear and the weather "+" (localStorage `tipSeen:*`), NL clock, auto-refresh on return after 15 min, and service-worker registration.
 CSS is in `static/style.css` (newspaper palette, CSS custom properties, `?v=<md5>` cache-bust).
 No build tooling or JS bundler.
 
