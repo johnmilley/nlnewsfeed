@@ -858,6 +858,12 @@
       var byName = {};
       ALL_CITIES.forEach(function(c) { byName[c.name] = c; });
 
+      // Places found by search, outside the NL list (or towns missing from it).
+      var PLACES_KEY = 'weatherPlaces';
+      var places = [];
+      try { places = JSON.parse(localStorage.getItem(PLACES_KEY) || '[]'); } catch (e) {}
+      places.forEach(function(c) { if (!byName[c.name]) byName[c.name] = c; });
+
       var stored = localStorage.getItem('weatherCities');
       // Keep the order the reader picked, and drop towns no longer in the list.
       var selected = (stored ? JSON.parse(stored) : DEFAULTS).filter(function(n, i, arr) {
@@ -866,6 +872,30 @@
 
       function save() {
         localStorage.setItem('weatherCities', JSON.stringify(selected));
+        // Keep only the searched places still in use.
+        places = selected.filter(function(n) { return byName[n].found; }).map(function(n) { return byName[n]; });
+        localStorage.setItem(PLACES_KEY, JSON.stringify(places));
+      }
+
+      var PROVINCES = {
+        'Newfoundland and Labrador': 'NL', 'Nova Scotia': 'NS', 'New Brunswick': 'NB',
+        'Prince Edward Island': 'PEI', 'Quebec': 'QC', 'Ontario': 'ON', 'Manitoba': 'MB',
+        'Saskatchewan': 'SK', 'Alberta': 'AB', 'British Columbia': 'BC', 'Yukon': 'YT',
+        'Northwest Territories': 'NT', 'Nunavut': 'NU'
+      };
+
+      // Turn an open-meteo geocoding result into a place the strip can show.
+      function placeFrom(r) {
+        var ca = r.country_code === 'CA';
+        var where = ca ? (PROVINCES[r.admin1] || r.admin1)
+          : r.country_code === 'US' ? (r.admin1 || r.country) : r.country;
+        return {
+          name: where ? r.name + ', ' + where : r.name,
+          lat: Math.round(r.latitude * 100) / 100,
+          lon: Math.round(r.longitude * 100) / 100,
+          ca: ca,
+          found: true
+        };
       }
 
       function readCache() {
@@ -911,16 +941,19 @@
           return;
         }
         cache.items.forEach(function(w) {
-          var a = el('a', 'weather-box');
-          a.href = 'https://weather.gc.ca/en/location/index.html?coords=' + w.lat + ',' + w.lon;
-          a.target = '_blank';
-          a.rel = 'noopener';
+          var inCanada = !byName[w.name] || !byName[w.name].found || byName[w.name].ca;
+          var a = el(inCanada ? 'a' : 'span', 'weather-box');
+          if (inCanada) {
+            a.href = 'https://weather.gc.ca/en/location/index.html?coords=' + w.lat + ',' + w.lon;
+            a.target = '_blank';
+            a.rel = 'noopener';
+          }
           var cond = WMO_TEXT[w.code] || '';
           var details = w.name + ': ' + deg(w.temp) + ' ' + cond +
             '\nFeels like ' + deg(w.feels) +
             '\nHigh ' + deg(w.hi) + ', low ' + deg(w.lo) +
             '\nWind ' + Math.round(w.wind) + ' km/h, gusts ' + Math.round(w.gust) + ' km/h' +
-            '\nForecast from Environment Canada';
+            (inCanada ? '\nForecast from Environment Canada' : '');
           a.title = details;
           a.setAttribute('aria-label', details.replace(/\n/g, '. '));
           a.appendChild(el('span', 'weather-city', w.name));
@@ -975,7 +1008,8 @@
         if (alertsInFlight || (!force && cache && Date.now() - cache.time < MAX_AGE)) return;
 
         var key = selected.join('|');
-        var cities = selected.map(function(n) { return byName[n]; });
+        var cities = selected.map(function(n) { return byName[n]; })
+          .filter(function(c) { return !c.found || c.ca; });
         alertsInFlight = true;
         // One small query per town: alerts whose area covers that spot.
         Promise.all(cities.map(function(c) {
@@ -1033,7 +1067,7 @@
           '&longitude=' + cities.map(function(c) { return c.lon; }).join(',') +
           '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m' +
           '&daily=temperature_2m_max,temperature_2m_min&forecast_days=1' +
-          '&wind_speed_unit=kmh&timezone=America%2FSt_Johns';
+          '&wind_speed_unit=kmh&timezone=auto';
         var key = selected.join('|');
 
         inFlight = true;
@@ -1088,7 +1122,7 @@
 
         var search = el('input', 'weather-picker-search');
         search.type = 'search';
-        search.placeholder = 'Search towns…';
+        search.placeholder = 'Search NL towns, or anywhere…';
         search.setAttribute('aria-label', 'Search towns');
         picker.appendChild(search);
 
@@ -1128,7 +1162,12 @@
             return selected.indexOf(c.name) === -1 && (!query || c.name.toLowerCase().indexOf(query) !== -1);
           });
           if (!matches.length) {
-            list.appendChild(el('span', 'weather-note', 'No matches'));
+            if (query.length < 3) {
+              list.appendChild(el('span', 'weather-note', 'No matches'));
+              return;
+            }
+            list.appendChild(el('span', 'weather-note', 'Searching beyond NL…'));
+            searchElsewhere(search.value.trim());
             return;
           }
           matches.forEach(function(c) {
@@ -1137,6 +1176,46 @@
             btn.addEventListener('click', function(e) { e.stopPropagation(); toggle(c.name); });
             list.appendChild(btn);
           });
+        }
+
+        var geoTimer = null;
+        var geoQuery = '';
+        function searchElsewhere(q) {
+          geoQuery = q;
+          clearTimeout(geoTimer);
+          geoTimer = setTimeout(function() {
+            fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=' + encodeURIComponent(q))
+              .then(function(r) { if (!r.ok) throw new Error('geocode ' + r.status); return r.json(); })
+              .then(function(data) {
+                if (q !== geoQuery || search.value.trim() !== q) return;  // a newer search took over
+                list.innerHTML = '';
+                var seen = {};
+                var found = (data.results || []).map(placeFrom).filter(function(c) {
+                  if (seen[c.name] || selected.indexOf(c.name) !== -1) return false;
+                  seen[c.name] = true;
+                  return true;
+                });
+                if (!found.length) {
+                  list.appendChild(el('span', 'weather-note', 'No matches'));
+                  return;
+                }
+                found.forEach(function(c) {
+                  var btn = el('button', 'weather-pick-btn', c.name);
+                  btn.type = 'button';
+                  btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (!byName[c.name]) byName[c.name] = c;
+                    toggle(c.name);
+                  });
+                  list.appendChild(btn);
+                });
+              })
+              .catch(function() {
+                if (q !== geoQuery) return;
+                list.innerHTML = '';
+                list.appendChild(el('span', 'weather-note', 'Search unavailable'));
+              });
+          }, 300);
         }
 
         function renderAll() { renderChosen(); renderList(); }
@@ -1152,7 +1231,7 @@
           if (e.key === 'Escape') close();
           if (e.key === 'Enter' && document.activeElement === search) {
             var first = list.querySelector('.weather-pick-btn');
-            if (first) { toggle(first.textContent); search.value = ''; renderList(); }
+            if (first) { first.click(); search.value = ''; renderList(); }
           }
         }
 
