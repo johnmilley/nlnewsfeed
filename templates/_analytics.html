@@ -1,0 +1,4 @@
+{% if cf_analytics_token %}
+  <!-- Cloudflare Web Analytics: page views only, no cookies. -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ cf_analytics_token }}"}'></script>
+{% endif %}

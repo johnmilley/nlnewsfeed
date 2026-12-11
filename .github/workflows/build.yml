@@ -37,6 +37,7 @@ jobs:
         run: python build.py
         env:
           WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
+          CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
 
       - name: Commit article cache
         run: |

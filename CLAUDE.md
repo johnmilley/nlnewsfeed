@@ -41,6 +41,8 @@ There are no tests.
    expanded unless a single source is picked), `templates/search.html` and
    `templates/request.html` (the add-an-outlet form, sent via Web3Forms with the access key in
    env `WEB3FORMS_KEY`, set from the repo variable of that name in CI) via Jinja2.
+   Every page includes `templates/_analytics.html`: the Cloudflare Web Analytics beacon
+   when env `CF_ANALYTICS_TOKEN` (repo variable) is set, nothing otherwise.
 9. Splits the full archive into `output/data/<year>.json` files consumed by the search page.
 10. Copies static assets to `output/`.
 11. Source health: any source with no new article for longer than its type's `STALE_DAYS`

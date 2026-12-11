@@ -30,6 +30,12 @@ HEALTH_REPORT_PATH = "stale-sources.md"
 # issue form instead.
 WEB3FORMS_KEY = os.environ.get("WEB3FORMS_KEY", "").strip()
 
+# Cloudflare Web Analytics site token, from a GitHub repo variable. It is public
+# (it sits in every page). Unset, pages carry no analytics.
+CF_ANALYTICS_TOKEN = os.environ.get("CF_ANALYTICS_TOKEN", "").strip().lower()
+if not re.fullmatch(r"[0-9a-f]{32}", CF_ANALYTICS_TOKEN):
+    CF_ANALYTICS_TOKEN = ""
+
 # Days without a new article before a source is reported as stale.
 # Override per source with "stale_days" in sources.json.
 STALE_DAYS = {
@@ -439,7 +445,7 @@ def build_site(articles, sources, health):
     articles_by_date = [(label, list(group)) for label, group in
                         groupby(recent, key=lambda a: a["published"].strftime("%A, %B %-d"))]
 
-    context = {"sources": sources, "css_hash": css_hash}
+    context = {"sources": sources, "css_hash": css_hash, "cf_analytics_token": CF_ANALYTICS_TOKEN}
 
     os.makedirs("output", exist_ok=True)
     pages = {
