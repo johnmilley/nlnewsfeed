@@ -1,4 +1,4 @@
-var CACHE = 'goodfeed-v3';
+var CACHE = 'scoff-v4';
 // Relative to this file, because the site is served from a subpath on GitHub Pages.
 var PRECACHE = ['./', 'search.html', 'style.css', 'manifest.json'];
 
