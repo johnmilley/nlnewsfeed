@@ -35,6 +35,8 @@ jobs:
 
       - name: Build site
         run: python build.py
+        env:
+          WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY }}
 
       - name: Commit article cache
         run: |

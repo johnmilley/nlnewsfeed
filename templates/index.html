@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="style.css?v={{ css_hash }}">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="NL News Feed">
@@ -71,7 +71,7 @@
 
   <main id="feed" role="feed" aria-label="News articles">
     {% for date_label, group in articles_by_date %}
-    <h2 class="date-header" data-date="{{ date_label }}">{{ date_label }}</h2>
+    <h2 class="date-header" data-date="{{ date_label }}" data-day="{{ group[0].published.strftime('%Y-%m-%d') }}"><button type="button" class="date-toggle" aria-expanded="true"><span class="date-label">{{ date_label }}</span> <span class="date-count"></span><svg class="date-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></h2>
     <div class="date-group-articles">
     {% for article in group %}
     <article class="article-row" data-source="{{ article.source_slug }}" role="article">
@@ -85,8 +85,8 @@
   </main>
 
   <footer>
-    <p><a href="search.html">Search the archive</a></p>
-    <p>NL news outlet? <a href="https://github.com/johnmilley/nlnewsfeed/issues/new?template=add-outlet.yml">Request to be added</a></p>
+    <p>Last updated: <time datetime="{{ updated.isoformat() }}">{{ updated.strftime('%B %d, %Y at %I:%M %p') }} {{ 'NDT' if updated.utcoffset().total_seconds() == -9000 else 'NST' }}</time></p>
+    <p>Like this feed? <a href="https://ko-fi.com/johnmilley" target="_blank" rel="noopener">Buy me a coffee</a></p>
     <details class="install-guide">
       <summary>Install as app</summary>
       <div class="install-steps">
@@ -104,8 +104,6 @@
         </ol>
       </div>
     </details>
-    <p>Like this feed? <a href="https://ko-fi.com/johnmilley" target="_blank" rel="noopener">Buy me a coffee</a></p>
-    <p>Last updated: <time datetime="{{ updated.isoformat() }}">{{ updated.strftime('%B %d, %Y at %I:%M %p') }} {{ 'NDT' if updated.utcoffset().total_seconds() == -9000 else 'NST' }}</time></p>
   </footer>
 
   <script>
@@ -316,6 +314,15 @@
         }
 
         renderSourceList();
+
+        var addNote = document.createElement('p');
+        addNote.className = 'picker-add';
+        var addLink = document.createElement('a');
+        addLink.href = 'request.html';
+        addLink.textContent = 'Request a source to be added';
+        addNote.appendChild(addLink);
+        picker.appendChild(addNote);
+
         settingsWrap.appendChild(picker);
         setPickerOpen(true);
 
@@ -437,6 +444,42 @@
         settingsToggle.classList.toggle('attention', none && !pickerOpen);
       }
 
+      // --- Collapsible days ---
+      // Today is open and earlier days are folded, unless one source is shown alone:
+      // then every day opens. Days the reader opens or folds by hand stay that way
+      // until the view changes.
+      var dayOverride = {};
+      var daysMode = null;
+      var nlDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/St_Johns', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+      function updateDays() {
+        if (daysMode !== viewMode) { dayOverride = {}; daysMode = viewMode; }
+        var today = nlDay.format(new Date());
+        var visible = [];
+        dateHeaders.forEach(function(h) { if (h.style.display !== 'none') visible.push(h); });
+        // Just after midnight, before anything is out today, keep the newest day open.
+        var openDay = visible.some(function(h) { return h.getAttribute('data-day') === today; })
+          ? today : (visible[0] && visible[0].getAttribute('data-day'));
+        visible.forEach(function(header) {
+          var day = header.getAttribute('data-day');
+          var group = header.nextElementSibling;
+          var open = day in dayOverride ? dayOverride[day] : (viewMode !== 'all' || day === openDay);
+          var n = 0;
+          group.querySelectorAll('.article-row').forEach(function(r) { if (r.style.display !== 'none') n++; });
+          header.querySelector('.date-count').textContent = open ? '' : n === 1 ? '1 story' : n + ' stories';
+          header.querySelector('.date-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+          header.classList.toggle('is-collapsed', !open);
+          group.classList.toggle('collapsed', !open);
+        });
+      }
+
+      dateHeaders.forEach(function(header) {
+        header.querySelector('.date-toggle').addEventListener('click', function() {
+          dayOverride[header.getAttribute('data-day')] = header.classList.contains('is-collapsed');
+          updateDays();
+        });
+      });
+
       function applyFilters() {
         // A source turned off in the picker can no longer be the one shown alone.
         if (viewMode !== 'all' && !isEnabled(viewMode)) viewMode = 'all';
@@ -456,6 +499,7 @@
           header.style.display = hasVisible ? '' : 'none';
           group.style.display = hasVisible ? '' : 'none';
         });
+        updateDays();
 
         // Every enabled source shows as pressed until one is picked; pick it again to see all.
         buttons.forEach(function(b) {
@@ -852,7 +896,7 @@
         {name:"York Harbour", lat:49.07, lon:-58.38},
       ];
 
-      var DEFAULTS = ["Corner Brook"];
+      var DEFAULTS = [];
       var CACHE_KEY = 'weatherCache';
       var MAX_AGE = 15 * 60 * 1000;
       var byName = {};

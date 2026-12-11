@@ -29,13 +29,13 @@
 
 /* --- Dark --- */
 [data-theme="dark"] {
-  --bg: #121212;
-  --bg-hover: #1d1d1d;
+  --bg: #1c1c1c;
+  --bg-hover: #272727;
   --text: #ececec;
   --text-muted: #a8a8a8;
   --text-faint: #8a8a8a;
   --link-hover: #8db4d8;
-  --rule: #2e2e2e;
+  --rule: #383838;
   --rule-heavy: #dcdcdc;
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
   --backdrop: rgba(0, 0, 0, 0.55);
@@ -43,19 +43,19 @@
   --alert-warning: #ff7a70;
   --alert-watch: #f0b44c;
   --alert-other: #8a8a8a;
-  --alert-bg: #1a1a1a;
+  --alert-bg: #262626;
 }
 
 /* --- System dark fallback --- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #121212;
-    --bg-hover: #1d1d1d;
+    --bg: #1c1c1c;
+    --bg-hover: #272727;
     --text: #ececec;
     --text-muted: #a8a8a8;
     --text-faint: #8a8a8a;
     --link-hover: #8db4d8;
-    --rule: #2e2e2e;
+    --rule: #383838;
     --rule-heavy: #dcdcdc;
     --shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
     --backdrop: rgba(0, 0, 0, 0.55);
@@ -63,7 +63,7 @@
     --alert-warning: #ff7a70;
     --alert-watch: #f0b44c;
     --alert-other: #8a8a8a;
-    --alert-bg: #1a1a1a;
+    --alert-bg: #262626;
   }
 }
 
@@ -440,6 +440,16 @@ body {
   padding: 0.6rem 0.4rem 0.3rem;
 }
 
+.picker-add {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.4rem 0.1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.picker-add a { color: var(--text); }
+.picker-add a:hover { color: var(--link-hover); }
+
 .picker-subheading {
   font-family: var(--sans);
   font-size: 0.65rem;
@@ -621,6 +631,32 @@ main {
   color: var(--text);
 }
 .date-header:first-child { margin-top: 1rem; }
+.date-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.date-count {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-faint);
+}
+.date-chevron { margin-left: auto; color: var(--text-faint); transition: transform 0.15s; }
+.date-toggle[aria-expanded="true"] .date-chevron { transform: rotate(180deg); }
+.date-toggle:hover .date-chevron { color: var(--text); }
+.date-group-articles.collapsed { display: none; }
+.date-header.is-collapsed { padding-bottom: 0.5rem; }
 
 .article-row {
   display: flex;
@@ -748,6 +784,45 @@ footer a:hover { color: var(--link-hover); }
 .install-steps ol { margin: 0; padding-left: 1.2rem; }
 .install-steps li { margin: 0.15rem 0; }
 .install-icon { font-weight: bold; }
+
+/* ===== Add-an-outlet form ===== */
+.request-form, .request-thanks {
+  max-width: 480px;
+  margin: 1.2rem auto 0;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+.request-intro, .request-thanks p { margin-bottom: 1rem; color: var(--text-muted); line-height: 1.5; }
+.request-thanks a { color: var(--text); }
+.request-form label { display: block; margin: 0.9rem 0 0.3rem; font-weight: 700; color: var(--text); }
+.request-optional { font-weight: 400; color: var(--text-faint); }
+.request-form input, .request-form textarea {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.request-form input::placeholder, .request-form textarea::placeholder { color: var(--text-faint); }
+.request-form textarea { resize: vertical; }
+/* Kept off-screen rather than display:none, so form-filling bots still see it. */
+.request-form .request-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.request-submit {
+  margin-top: 1.2rem;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.request-submit:hover { opacity: 0.85; }
+.request-submit:disabled { opacity: 0.6; cursor: wait; }
+.request-error { margin-top: 0.8rem; color: var(--alert-warning); }
 
 /* ===== Search page ===== */
 .search-sticky {

@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python build.py
 ```
 
-Output goes to `output/`: `index.html`, `search.html`, `status.html`, `style.css`, `manifest.json`,
+Output goes to `output/`: `index.html`, `search.html`, `status.html`, `request.html`, `style.css`, `manifest.json`,
 `sw.js`, `logos/`, `icons/` and `data/` (per-year archive JSON + `years.json`).
 There are no tests.
 
@@ -37,8 +37,10 @@ There are no tests.
    a landing-page link fall back to exact title + time. The existing archive goes through
    the same pass, so older duplicates collapse too. First-seen time wins; latest headline wins.
 7. Writes the full archive back to `data/articles.json`.
-8. Renders `templates/index.html` (last 7 calendar days, grouped by date) and
-   `templates/search.html` via Jinja2.
+8. Renders `templates/index.html` (last 7 calendar days, grouped by date; only today is
+   expanded unless a single source is picked), `templates/search.html` and
+   `templates/request.html` (the add-an-outlet form, sent via Web3Forms with the access key in
+   env `WEB3FORMS_KEY`, set from the repo variable of that name in CI) via Jinja2.
 9. Splits the full archive into `output/data/<year>.json` files consumed by the search page.
 10. Copies static assets to `output/`.
 11. Source health: any source with no new article for longer than its type's `STALE_DAYS`

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>add an outlet · a good feed of nl news</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css?v={{ css_hash }}">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icons/icon-192.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icons/icon-192-light.png">
+  <script>
+    (function() {
+      var theme = localStorage.getItem('theme');
+      if (theme) document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-bar">
+      <a class="icon-btn" href="./" aria-label="Back to feed" title="Back to feed"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></a>
+    </div>
+    <h1 class="brand"><a href="./"><span class="brand-small">a</span> good feed <span class="brand-small">of nl news</span></a></h1>
+    <div class="dateline"><span class="dateline-date">Add an outlet</span></div>
+  </header>
+
+  <main>
+    <div id="thanks" class="request-thanks" hidden>
+      <p>Thanks! Your request was sent. I'll take a look.</p>
+      <p><a href="./">Back to the feed</a></p>
+    </div>
+
+    {% if not form_key %}
+    <div class="request-thanks">
+      <p>Run a Newfoundland &amp; Labrador news outlet, blog or podcast? <a href="https://github.com/johnmilley/nlnewsfeed/issues/new?template=add-outlet.yml">Ask to be added on GitHub</a>.</p>
+    </div>
+    {% else %}
+    <form id="request-form" class="request-form" action="https://api.web3forms.com/submit" method="POST">
+      <p class="request-intro">Run a Newfoundland &amp; Labrador news outlet, blog or podcast? Send the details and I'll look at adding it.</p>
+
+      <label for="outlet">Outlet name</label>
+      <input id="outlet" name="outlet" type="text" required maxlength="120" placeholder="e.g. The Telegram">
+
+      <label for="feed">Website or RSS feed</label>
+      <input id="feed" name="feed" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" required maxlength="300" placeholder="example.com/feed">
+
+      <label for="email">Your email</label>
+      <input id="email" name="email" type="email" required maxlength="200" placeholder="so I can reply">
+
+      <label for="notes">Anything else? <span class="request-optional">(optional)</span></label>
+      <textarea id="notes" name="notes" rows="4" maxlength="2000"></textarea>
+
+      <!-- Spam guards: bots fill the hidden field, and send faster than a person can type. -->
+      <input type="checkbox" name="botcheck" class="request-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="access_key" value="{{ form_key }}">
+      <input type="hidden" name="subject" value="NL news feed: outlet request">
+      <input type="hidden" name="from_name" value="NL news feed">
+      <input type="hidden" name="redirect" id="next-url" value="">
+
+      <button type="submit" class="request-submit">Send request</button>
+      <p id="request-error" class="request-error" role="alert" hidden></p>
+    </form>
+    {% endif %}
+  </main>
+
+  <footer>
+    <p><a href="./">Back to the feed</a></p>
+  </footer>
+
+  <script>
+    (function() {
+      var form = document.getElementById('request-form');
+      if (!form) return;
+      var thanks = document.getElementById('thanks');
+      var errorEl = document.getElementById('request-error');
+      var submit = form.querySelector('.request-submit');
+      var openedAt = Date.now();
+
+      function done() {
+        form.hidden = true;
+        thanks.hidden = false;
+      }
+
+      // Without JavaScript the form posts normally, and Web3Forms sends the reader back here.
+      var here = location.href.split('#')[0].split('?')[0];
+      document.getElementById('next-url').value = here + '?sent=1';
+      if (/[?&]sent=1/.test(location.search)) done();
+
+      // With it, send in the background: no captcha page, no round trip of redirects.
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        // Bots fill the hidden field or send within moments; let them think it worked.
+        if (form.elements.botcheck.checked || Date.now() - openedAt < 3000) { done(); return; }
+
+        // Accept a bare address; add https:// so the link in the email works.
+        var feed = form.elements.feed;
+        feed.value = feed.value.trim();
+        if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(feed.value)) feed.value = 'https://' + feed.value;
+
+        errorEl.hidden = true;
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
+        fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) })
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data.success) { done(); return; }
+            throw new Error(data.message || 'failed');
+          })
+          .catch(function() {
+            errorEl.textContent = 'Sorry, that didn’t send. Please try again in a minute.';
+            errorEl.hidden = false;
+            submit.disabled = false;
+            submit.textContent = 'Send request';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

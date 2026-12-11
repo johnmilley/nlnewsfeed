@@ -24,6 +24,11 @@ NL_TZ = ZoneInfo("America/St_Johns")
 USER_AGENT = "NLNewsFeed/1.0"  # CBC rejects longer UAs with a URL in them
 CACHE_PATH = "data/articles.json"
 HEALTH_REPORT_PATH = "stale-sources.md"
+# Web3Forms access key for the "add an outlet" form, which relays it by email. The key
+# only sends mail to its owner, so it's safe in the page; it comes from a GitHub repo
+# variable so it can change without a commit. Unset, the page links to the GitHub
+# issue form instead.
+WEB3FORMS_KEY = os.environ.get("WEB3FORMS_KEY", "").strip()
 
 # Days without a new article before a source is reported as stale.
 # Override per source with "stale_days" in sources.json.
@@ -443,6 +448,7 @@ def build_site(articles, sources, health):
             today_label=now.strftime("%A, %B %-d"), **context),
         "search.html": env.get_template("search.html").render(**context),
         "status.html": env.get_template("status.html").render(health=health, updated=now, **context),
+        "request.html": env.get_template("request.html").render(form_key=WEB3FORMS_KEY, **context),
     }
     for name, page in pages.items():
         with open(f"output/{name}", "w") as f:
