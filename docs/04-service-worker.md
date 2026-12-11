@@ -131,8 +131,8 @@ function saveResponse(e, key, resp) {
 
 ```json
 {
-  "name": "a good feed of nl news",
-  "short_name": "good feed",
+  "name": "the scoff - a good feed of NL news",
+  "short_name": "the scoff",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

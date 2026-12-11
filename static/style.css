@@ -1,5 +1,5 @@
 /* ==========================================================
-   a good feed of nl news
+   the scoff - a good feed of NL news
    Newspaper style: white page, near-black ink, thin rules,
    serif headlines, small sans-serif labels.
    ========================================================== */
@@ -156,21 +156,22 @@ body {
   text-align: center;
   font-family: "Times New Roman", Times, serif;
   font-weight: 400;
-  font-size: clamp(2.3rem, 9vw, 4.4rem);
+  font-size: clamp(2rem, 8vw, 4.4rem);
   line-height: 1.05;
   letter-spacing: 0.01em;
   padding: 0.1rem 0 0.6rem;
 }
+/* Two lines, left-aligned to each other, the pair centred on the page */
 .brand a {
   color: var(--text);
   text-decoration: none;
   display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  column-gap: 0.25em;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
 }
-.brand-small { font-size: 0.5em; }
+.brand-name { display: block; }
+.brand-tag { display: block; }
 
 .dateline {
   display: flex;

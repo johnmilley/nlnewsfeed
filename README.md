@@ -1,4 +1,6 @@
-# NL News Feed
+# the scoff
+
+a good feed of NL news
 
 https://johnmilley.github.io/nlnewsfeed/
 

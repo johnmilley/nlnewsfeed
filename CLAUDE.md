@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NL News Feed ("a good feed of nl news") is a static site generator that aggregates RSS
+"the scoff" (tagline "a good feed of NL news") is a static site generator that aggregates RSS
 feeds and a few scraped/API sources from Newfoundland & Labrador news outlets into a
 single HTML page. It runs on a 15-minute cron via GitHub Actions and deploys to GitHub
 Pages. It is also an installable PWA (manifest + service worker) with offline support.

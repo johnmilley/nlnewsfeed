@@ -1,6 +1,6 @@
 # Architecture Overview
 
-"a good feed of nl news" is a **static site**: no server runs when someone visits it. A Python script runs every 15 minutes, fetches news from Newfoundland and Labrador outlets, generates plain HTML, and publishes it to GitHub Pages.
+"the scoff" (a good feed of NL news) is a **static site**: no server runs when someone visits it. A Python script runs every 15 minutes, fetches news from Newfoundland and Labrador outlets, generates plain HTML, and publishes it to GitHub Pages.
 
 ## How the pieces fit together
 
