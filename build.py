@@ -10,9 +10,10 @@ import re
 import shutil
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from email.utils import parsedate_to_datetime
+from email.utils import format_datetime, parsedate_to_datetime
 from itertools import groupby
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from xml.sax.saxutils import escape as xml_escape
 from zoneinfo import ZoneInfo
 
 import feedparser
@@ -24,6 +25,8 @@ NL_TZ = ZoneInfo("America/St_Johns")
 USER_AGENT = "NLNewsFeed/1.0"  # CBC rejects longer UAs with a URL in them
 CACHE_PATH = "data/articles.json"
 HEALTH_REPORT_PATH = "stale-sources.md"
+SITE_URL = "https://thescoff.com/"
+FEED_SIZE = 100
 # Web3Forms access key for the "add an outlet" form, which relays it by email. The key
 # only sends mail to its owner, so it's safe in the page; it comes from a GitHub repo
 # variable so it can change without a commit. Unset, the page links to the GitHub
@@ -429,6 +432,41 @@ def write_health_report(health):
     print(f"STALE: {', '.join(h['slug'] for h in stale)}")
 
 
+def write_feed(articles, now, path="output/feed.xml"):
+    """RSS 2.0 feed of the newest articles: headline, link, source and time only.
+    Summaries are left out: the feed points to the outlets, it doesn't republish them."""
+    newest = sorted((a for a in articles if a["link"] != "#"),
+                    key=lambda a: a["published"], reverse=True)[:FEED_SIZE]
+    items = []
+    for a in newest:
+        link = xml_escape(a["link"])
+        source = xml_escape(a["source_name"])
+        items.append(
+            "    <item>\n"
+            f"      <title>{xml_escape(a['title'])}</title>\n"
+            f"      <link>{link}</link>\n"
+            f"      <guid isPermaLink=\"true\">{link}</guid>\n"
+            f"      <pubDate>{format_datetime(a['published'])}</pubDate>\n"
+            f"      <dc:creator>{source}</dc:creator>\n"
+            f"      <category>{source}</category>\n"
+            "    </item>\n")
+    with open(path, "w") as f:
+        f.write(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" '
+            'xmlns:dc="http://purl.org/dc/elements/1.1/">\n'
+            "  <channel>\n"
+            "    <title>the scoff - a good feed of NL news</title>\n"
+            f"    <link>{SITE_URL}</link>\n"
+            f'    <atom:link href="{SITE_URL}feed.xml" rel="self" type="application/rss+xml"/>\n'
+            "    <description>The latest Newfoundland &amp; Labrador news from local outlets.</description>\n"
+            "    <language>en-ca</language>\n"
+            f"    <lastBuildDate>{format_datetime(now)}</lastBuildDate>\n"
+            "    <ttl>15</ttl>\n"
+            + "".join(items) +
+            "  </channel>\n</rss>\n")
+
+
 def build_site(articles, sources, health):
     env = Environment(loader=FileSystemLoader("templates"), autoescape=True)
     now = to_nl_time(datetime.now(timezone.utc))
@@ -459,6 +497,7 @@ def build_site(articles, sources, health):
     for name, page in pages.items():
         with open(f"output/{name}", "w") as f:
             f.write(page)
+    write_feed(articles, now)
 
     # Split archive into per-year JSON files for search page
     # Clean out stale data files first

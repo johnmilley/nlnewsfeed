@@ -19,9 +19,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="the scoff">
-  <link rel="icon" type="image/png" href="icons/icon-192.png" media="(prefers-color-scheme: dark)">
-  <link rel="icon" type="image/png" href="icons/icon-192-light.png" media="(prefers-color-scheme: light)">
-  <link rel="icon" type="image/png" href="icons/icon-192-light.png">
+  <link rel="icon" type="image/png" href="icons/favicon.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icons/favicon-light.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" href="icons/favicon-light.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png" media="(prefers-color-scheme: dark)">
   <link rel="apple-touch-icon" href="icons/icon-192-light.png" media="(prefers-color-scheme: light)">
   <link rel="apple-touch-icon" href="icons/icon-192-light.png">
@@ -35,6 +35,7 @@
       if (localStorage.getItem('filtersCollapsed') === 'true') r.classList.add('filters-collapsed');
     })();
   </script>
+  <link rel="alternate" type="application/rss+xml" title="the scoff" href="feed.xml">
 {% include "_analytics.html" %}
 </head>
 <body>
@@ -89,6 +90,7 @@
   <footer>
     <p>Last updated: <time datetime="{{ updated.isoformat() }}">{{ updated.strftime('%B %d, %Y at %I:%M %p') }} {{ 'NDT' if updated.utcoffset().total_seconds() == -9000 else 'NST' }}</time></p>
     <p>Like this feed? <a href="https://ko-fi.com/johnmilley" target="_blank" rel="noopener">Buy me a coffee</a></p>
+    <p><a href="feed.xml">RSS feed</a></p>
     <details class="install-guide">
       <summary>Install as app</summary>
       <div class="install-steps">
@@ -158,7 +160,7 @@
 
       // --- Theme toggle ---
       function updateFavicon(isDark) {
-        var icon = isDark ? 'icons/icon-192.png' : 'icons/icon-192-light.png';
+        var icon = isDark ? 'icons/favicon.png' : 'icons/favicon-light.png';
         var links = document.querySelectorAll('link[rel="icon"]');
         links.forEach(function(l) { l.href = icon; });
       }

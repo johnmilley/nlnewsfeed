@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python build.py
 ```
 
-Output goes to `output/`: `index.html`, `search.html`, `status.html`, `request.html`, `style.css`, `manifest.json`,
+Output goes to `output/`: `index.html`, `search.html`, `status.html`, `request.html`, `feed.xml`, `style.css`, `manifest.json`,
 `sw.js`, `logos/`, `icons/` and `data/` (per-year archive JSON + `years.json`).
 There are no tests.
 
@@ -43,6 +43,8 @@ There are no tests.
    env `WEB3FORMS_KEY`, set from the repo variable of that name in CI) via Jinja2.
    Every page includes `templates/_analytics.html`: the Cloudflare Web Analytics beacon
    when env `CF_ANALYTICS_TOKEN` (repo variable) is set, nothing otherwise.
+   `write_feed` writes `feed.xml`, RSS of the newest 100 articles (headline, link, source, time; no
+   summaries), with absolute URLs on `SITE_URL` (https://thescoff.com/).
 9. Splits the full archive into `output/data/<year>.json` files consumed by the search page.
 10. Copies static assets to `output/`.
 11. Source health: any source with no new article for longer than its type's `STALE_DAYS`

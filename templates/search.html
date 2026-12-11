@@ -13,9 +13,9 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
-  <link rel="icon" type="image/png" href="icons/icon-192.png" media="(prefers-color-scheme: dark)">
-  <link rel="icon" type="image/png" href="icons/icon-192-light.png" media="(prefers-color-scheme: light)">
-  <link rel="icon" type="image/png" href="icons/icon-192-light.png">
+  <link rel="icon" type="image/png" href="icons/favicon.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icons/favicon-light.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" href="icons/favicon-light.png">
   <script>
     (function() {
       var r = document.documentElement;
@@ -24,6 +24,7 @@
       if (localStorage.getItem('minimal') === 'true') r.classList.add('minimal');
     })();
   </script>
+  <link rel="alternate" type="application/rss+xml" title="the scoff" href="feed.xml">
 {% include "_analytics.html" %}
 </head>
 <body>
