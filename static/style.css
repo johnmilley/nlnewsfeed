@@ -167,7 +167,7 @@ body {
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
+  align-items: baseline;
   column-gap: 0.25em;
 }
 .brand-small { font-size: 0.5em; }
