@@ -16,7 +16,7 @@ if ('serviceWorker' in navigator) {
 }
 ```
 
-The `if` check means it only runs in browsers that support service workers. The path is relative (`sw.js`, not `/sw.js`) because the site lives in a subfolder on GitHub Pages: `johnmilley.github.io/nlnewsfeed/`.
+The `if` check means it only runs in browsers that support service workers. The path is relative (`sw.js`, not `/sw.js`) so the site works in a subfolder too: it ran at `johnmilley.github.io/nlnewsfeed/` before moving to `thescoff.com`, and that address now redirects.
 
 ---
 

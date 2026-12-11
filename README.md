@@ -2,7 +2,7 @@
 
 a good feed of NL news
 
-https://johnmilley.github.io/nlnewsfeed/
+https://thescoff.com/
 
 ## Build
 
