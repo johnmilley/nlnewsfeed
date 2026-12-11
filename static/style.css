@@ -382,6 +382,12 @@ body {
 }
 .weather-picker-chosen .weather-note { padding: 0; }
 
+.weather-chosen-hint {
+  flex-basis: 100%;
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  color: var(--text-faint);
+}
 .weather-chip {
   border: 1px solid var(--rule-heavy);
   background: var(--text);
@@ -768,12 +774,26 @@ footer a:hover { color: var(--link-hover); }
 
 .install-guide { margin: 0.5rem 0; }
 .install-guide summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   cursor: pointer;
-  color: var(--text);
-  text-decoration: underline;
+  color: var(--text-muted);
   list-style: none;
 }
 .install-guide summary::-webkit-details-marker { display: none; }
+/* A small chevron that points down when closed and up when open. */
+.install-guide summary::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.12rem) rotate(45deg);
+  transition: transform 0.15s;
+}
+.install-guide[open] summary::after { transform: translateY(0.1rem) rotate(-135deg); }
+.install-guide summary:hover { color: var(--text); }
 .install-steps {
   text-align: left;
   max-width: 320px;
@@ -856,6 +876,41 @@ footer a:hover { color: var(--link-hover); }
 
 .search-bar { margin-bottom: 0.5rem; }
 
+.search-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.search-dates label { display: flex; align-items: center; gap: 0.4rem; }
+.search-dates input {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  color-scheme: light;
+}
+[data-theme="dark"] .search-dates input { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .search-dates input { color-scheme: dark; }
+}
+.search-dates-clear {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.search-dates-clear:hover { color: var(--link-hover); }
+
 #search-input {
   width: 100%;
   padding: 0.65rem 0.75rem;
@@ -878,6 +933,13 @@ footer a:hover { color: var(--link-hover); }
   font-family: var(--sans);
   font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+/* Source bar under the search box: part of the sticky block, so not sticky itself */
+.search-filters {
+  position: static;
+  border-bottom: none;
+  border-top: 1px solid var(--rule);
 }
 
 .search-status {

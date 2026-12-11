@@ -72,7 +72,10 @@ No build tooling or JS bundler.
 saved copies used offline; cache-first for images. Third-party requests are not intercepted.
 
 **Search loading** (`templates/search.html`): the newest year loads with the page. Older years
-load on the first search, and their matches are appended as each year arrives.
+load on the first search, and their matches are appended as each year arrives. A From/To
+date filter (one date = that day) works alone or with words. A source bar under the box
+lists only sources with matches (icons-only mode applies); pick one to see it alone.
+`q`, `from`, `to`, `source` go in the URL.
 
 **Deployment** (`.github/workflows/build.yml`): GitHub Actions builds every 15 min, commits
 the updated `data/articles.json` back to `main`, and uploads `output/` as a Pages artifact.

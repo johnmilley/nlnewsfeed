@@ -961,7 +961,8 @@
       function addButton(label) {
         var btn = el('button', 'weather-add', label);
         btn.type = 'button';
-        btn.setAttribute('aria-label', 'Choose weather locations');
+        btn.setAttribute('aria-label', label === 'Edit' ? 'Add or remove weather towns' : 'Choose weather locations');
+        btn.title = label === 'Edit' ? 'Add or remove towns' : 'Add a town';
         btn.addEventListener('click', function() {
           if (townTip) { townTip.dismiss(); townTip = null; }
           showPicker();
@@ -981,7 +982,7 @@
         }
         if (!cache) {
           weatherEl.appendChild(el('span', 'weather-note', failed ? 'Weather unavailable' : 'Loading weather…'));
-          weatherEl.appendChild(addButton('+'));
+          weatherEl.appendChild(addButton('Edit'));
           return;
         }
         cache.items.forEach(function(w) {
@@ -1008,7 +1009,7 @@
           weatherEl.appendChild(a);
         });
         if (failed) weatherEl.appendChild(el('span', 'weather-note', 'offline'));
-        weatherEl.appendChild(addButton('+'));
+        weatherEl.appendChild(addButton('Edit'));
       }
 
       // --- Weather warnings from Environment Canada, for the chosen towns ---
@@ -1190,6 +1191,7 @@
             chosen.appendChild(el('span', 'weather-note', 'No towns yet. Pick some below.'));
             return;
           }
+          chosen.appendChild(el('span', 'weather-chosen-hint', 'Your towns \u00B7 tap to remove'));
           selected.forEach(function(name) {
             var chip = el('button', 'weather-chip', name + ' ×');
             chip.type = 'button';

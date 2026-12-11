@@ -21,6 +21,7 @@
       var r = document.documentElement;
       var theme = localStorage.getItem('theme');
       if (theme) r.setAttribute('data-theme', theme);
+      if (localStorage.getItem('minimal') === 'true') r.classList.add('minimal');
     })();
   </script>
 </head>
@@ -44,15 +45,26 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
         <input type="search" id="search-input" placeholder="Search the archive" aria-label="Search articles" autocomplete="off" enterkeyhint="search">
       </label>
+      <div class="search-dates">
+        <label>From <input type="date" id="date-from" aria-label="From date"></label>
+        <label>to <input type="date" id="date-to" aria-label="To date"></label>
+        <button type="button" id="date-clear" class="search-dates-clear" hidden>Clear dates</button>
+      </div>
       <div class="search-meta">
         <span id="result-count" aria-live="polite"></span>
       </div>
     </div>
+    <nav class="filters search-filters" aria-label="Filter results by source" hidden>
+      <div class="filters-inner">
+      {% for source in sources %}
+      <button class="filter-btn" data-source="{{ source.slug }}" aria-pressed="false" hidden><img class="filter-logo" src="logos/{{ source.slug }}.png" alt="" aria-hidden="true"> <span class="filter-text">{{ source.name }}</span></button>
+      {% endfor %}
+      </div>
+    </nav>
   </div>
 
   <main id="results" role="feed" aria-label="Search results">
     <div id="loading" class="search-status">Loading the archive…</div>
-    <div id="ready" class="search-status" hidden>Type a word or two: a name, a place, a topic.</div>
     <div id="empty" class="search-status" hidden>No articles match your search.</div>
   </main>
 
@@ -66,7 +78,11 @@
       var searchInput = document.getElementById('search-input');
       var resultsEl = document.getElementById('results');
       var loadingEl = document.getElementById('loading');
-      var readyEl = document.getElementById('ready');
+      var dateFrom = document.getElementById('date-from');
+      var dateTo = document.getElementById('date-to');
+      var dateClear = document.getElementById('date-clear');
+      var fromDay = '';
+      var toDay = '';
       var emptyEl = document.getElementById('empty');
       var countEl = document.getElementById('result-count');
 
@@ -75,7 +91,11 @@
       var debounceTimer = null;
       var PAGE_SIZE = 100;
       var rendered = 0;
-      var filtered = [];
+      var filtered = [];   // matches for the words and dates
+      var shown = [];      // those matches from the picked source
+      var sourceView = '';
+      var filterNav = document.querySelector('.search-filters');
+      var sourceButtons = filterNav.querySelectorAll('.filter-btn');
       var currentWords = [];
       var archiveReady = false;
       var olderYears = [];
@@ -136,7 +156,10 @@
       function addOlderArticles(articles) {
         allArticles = allArticles.concat(articles);
         if (!currentQuery) return;
-        filtered = filtered.concat(articles.filter(matchesQuery));
+        var matches = articles.filter(matchesQuery);
+        filtered = filtered.concat(matches);
+        shown = shown.concat(matches.filter(matchesSource));
+        updateSourceButtons();
         if (isNearBottom()) renderBatch();
         updateStatus();
       }
@@ -150,9 +173,8 @@
           allArticles = articles;
           archiveReady = true;
           loadingEl.hidden = true;
-          readyEl.hidden = false;
           readParams();
-          if (searchInput.value.trim()) {
+          if (searchInput.value.trim() || dateFrom.value || dateTo.value) {
             applySearch();
           } else {
             searchInput.focus();
@@ -164,6 +186,11 @@
 
       // --- Search and filter ---
       function matchesQuery(a) {
+        // Stored times are in NL time, so the first ten characters are the NL date.
+        if (fromDay) {
+          var day = a.published.slice(0, 10);
+          if (day < fromDay || day > toDay) return false;
+        }
         var text = (a.title + ' ' + (a.summary || '')).toLowerCase();
         for (var i = 0; i < currentWords.length; i++) {
           if (text.indexOf(currentWords[i]) === -1) return false;
@@ -171,13 +198,53 @@
         return true;
       }
 
+      function matchesSource(a) {
+        return !sourceView || a.source_slug === sourceView;
+      }
+
+      // Only sources with a story in the results are offered. A picked source
+      // stays in the bar so it can be unpicked even when nothing matches.
+      function updateSourceButtons() {
+        var present = {};
+        for (var i = 0; i < filtered.length; i++) present[filtered[i].source_slug] = true;
+        var any = false;
+        sourceButtons.forEach(function(b) {
+          var s = b.getAttribute('data-source');
+          var on = present[s] || s === sourceView;
+          b.hidden = !on;
+          if (on) any = true;
+          b.setAttribute('aria-pressed', s === sourceView ? 'true' : 'false');
+          b.classList.toggle('active', s === sourceView);
+          b.classList.toggle('dimmed', !!sourceView && s !== sourceView);
+        });
+        filterNav.hidden = !currentQuery || !any;
+      }
+
+      function showResults() {
+        shown = filtered.filter(matchesSource);
+        rendered = 0;
+        clearResults();
+        renderBatch();
+        updateSourceButtons();
+      }
+
+      sourceButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var s = btn.getAttribute('data-source');
+          sourceView = s === sourceView ? '' : s;
+          showResults();
+          updateStatus();
+          writeParams();
+        });
+      });
+
       function updateStatus() {
         if (!currentQuery) {
           countEl.textContent = '';
           emptyEl.hidden = true;
           return;
         }
-        var total = filtered.length;
+        var total = shown.length;
         var text = total === 1 ? '1 story' : total.toLocaleString('en-CA') + ' stories';
         if (loadingOlder) {
           text += ', searching older years…';
@@ -192,26 +259,26 @@
         if (!archiveReady) return;
 
         var query = searchInput.value.toLowerCase().trim();
-        currentQuery = query;
 
-        if (!query) {
+        // One date alone means that day; two mean the range between them, either way round.
+        var a = dateFrom.value, b = dateTo.value || dateFrom.value;
+        if (!a) a = b;
+        fromDay = a < b ? a : b;
+        toDay = a < b ? b : a;
+        dateClear.hidden = !fromDay;
+        currentQuery = query || fromDay;
+
+        if (!currentQuery) {
           filtered = [];
-          rendered = 0;
-          clearResults();
+          showResults();
           updateStatus();
-          readyEl.hidden = false;
           writeParams();
           return;
         }
 
-        readyEl.hidden = true;
-
-        currentWords = query.split(/\s+/);
+        currentWords = query ? query.split(/\s+/) : [];
         filtered = allArticles.filter(matchesQuery);
-
-        rendered = 0;
-        clearResults();
-        renderBatch();
+        showResults();
 
         loadOlderYears();
         updateStatus();
@@ -229,13 +296,13 @@
       }
 
       function renderBatch() {
-        var end = Math.min(rendered + PAGE_SIZE, filtered.length);
+        var end = Math.min(rendered + PAGE_SIZE, shown.length);
         var frag = document.createDocumentFragment();
         var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
         var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
         for (var i = rendered; i < end; i++) {
-          var d = new Date(filtered[i].published);
+          var d = new Date(shown[i].published);
           var label = days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
           if (label !== lastDateLabel) {
             var h = document.createElement('h2');
@@ -244,7 +311,7 @@
             frag.appendChild(h);
             lastDateLabel = label;
           }
-          frag.appendChild(createRow(filtered[i]));
+          frag.appendChild(createRow(shown[i]));
         }
         resultsEl.insertBefore(frag, emptyEl);
         rendered = end;
@@ -308,7 +375,7 @@
         if (visitedSet.has(link.href)) link.classList.add('visited');
         content.appendChild(link);
 
-        var snippet = buildSnippet(a.summary || '', currentQuery);
+        var snippet = buildSnippet(a.summary || '', currentWords.join(' '));
         if (snippet) {
           var snippetEl = document.createElement('div');
           snippetEl.className = 'article-snippet';
@@ -342,7 +409,7 @@
       }
 
       window.addEventListener('scroll', function() {
-        if (rendered >= filtered.length) return;
+        if (rendered >= shown.length) return;
         if (isNearBottom()) renderBatch();
       });
 
@@ -351,16 +418,34 @@
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(applySearch, 200);
       });
+      dateFrom.addEventListener('change', applySearch);
+      dateTo.addEventListener('change', applySearch);
+      dateClear.addEventListener('click', function() {
+        dateFrom.value = '';
+        dateTo.value = '';
+        applySearch();
+        searchInput.focus();
+      });
 
       // --- URL params ---
       function readParams() {
         var p = new URLSearchParams(window.location.search);
         if (p.get('q')) searchInput.value = p.get('q');
+        var day = /^\d{4}-\d{2}-\d{2}$/;
+        if (day.test(p.get('from') || '')) dateFrom.value = p.get('from');
+        if (day.test(p.get('to') || '')) dateTo.value = p.get('to');
+        var src = p.get('source') || '';
+        sourceButtons.forEach(function(b) {
+          if (b.getAttribute('data-source') === src) sourceView = src;
+        });
       }
 
       function writeParams() {
         var p = new URLSearchParams();
         if (searchInput.value.trim()) p.set('q', searchInput.value.trim());
+        if (dateFrom.value) p.set('from', dateFrom.value);
+        if (dateTo.value) p.set('to', dateTo.value);
+        if (sourceView && currentQuery) p.set('source', sourceView);
         var qs = p.toString();
         var url = window.location.pathname + (qs ? '?' + qs : '');
         history.replaceState(null, '', url);
