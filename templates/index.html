@@ -544,7 +544,7 @@
       navigator.serviceWorker.register('sw.js');
     }
 
-    // --- NL time and weather ---
+    // --- Viewer's local time, and weather ---
     (function() {
       var timeEl = document.getElementById('nl-time');
       var dateEl = document.getElementById('nl-date');
@@ -553,10 +553,10 @@
       function updateTime() {
         var now = new Date();
         timeEl.textContent = now.toLocaleString('en-CA', {
-          timeZone: 'America/St_Johns', hour: 'numeric', minute: '2-digit', hour12: true
+          hour: 'numeric', minute: '2-digit', hour12: true
         }).replace('a.m.', 'am').replace('p.m.', 'pm');
         dateEl.textContent = now.toLocaleDateString('en-US', {
-          timeZone: 'America/St_Johns', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+          weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
         });
       }
       updateTime();
