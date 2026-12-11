@@ -31,6 +31,7 @@
       var theme = localStorage.getItem('theme');
       if (theme) r.setAttribute('data-theme', theme);
       if (localStorage.getItem('minimal') === 'true') r.classList.add('minimal');
+      if (localStorage.getItem('hideWeatherAlerts') === 'true') r.classList.add('hide-wx-alerts');
       if (localStorage.getItem('filtersCollapsed') === 'true') r.classList.add('filters-collapsed');
     })();
   </script>
@@ -203,24 +204,32 @@
         picker.setAttribute('role', 'dialog');
         picker.setAttribute('aria-label', 'Choose sources');
 
-        var minimalBtn = document.createElement('button');
-        minimalBtn.className = 'source-pick-btn';
-        if (root.classList.contains('minimal')) minimalBtn.classList.add('selected');
-        var minimalSpan = document.createElement('span');
-        minimalSpan.textContent = 'Icons only';
-        minimalBtn.appendChild(minimalSpan);
-        var minimalCheck = document.createElement('span');
-        minimalCheck.className = 'source-pick-check';
-        minimalCheck.textContent = root.classList.contains('minimal') ? '\u2713' : '';
-        minimalBtn.appendChild(minimalCheck);
-        minimalBtn.addEventListener('click', function(e) {
-          e.stopPropagation();
-          var on = root.classList.toggle('minimal');
-          localStorage.setItem('minimal', on ? 'true' : 'false');
-          minimalBtn.classList.toggle('selected', on);
-          minimalCheck.textContent = on ? '\u2713' : '';
-        });
-        picker.appendChild(minimalBtn);
+        // A display setting: checked when isOn(), stored as a class on <html>.
+        function settingToggle(label, cls, key, inverted) {
+          var btn = document.createElement('button');
+          btn.className = 'source-pick-btn';
+          var span = document.createElement('span');
+          span.textContent = label;
+          btn.appendChild(span);
+          var check = document.createElement('span');
+          check.className = 'source-pick-check';
+          btn.appendChild(check);
+          function show() {
+            var on = root.classList.contains(cls) !== !!inverted;
+            btn.classList.toggle('selected', on);
+            check.textContent = on ? '\u2713' : '';
+          }
+          show();
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var has = root.classList.toggle(cls);
+            localStorage.setItem(key, has ? 'true' : 'false');
+            show();
+          });
+          picker.appendChild(btn);
+        }
+        settingToggle('Icons only', 'minimal', 'minimal');
+        settingToggle('Weather statements', 'hide-wx-alerts', 'hideWeatherAlerts', true);
 
         var heading = document.createElement('h2');
         heading.className = 'picker-heading';

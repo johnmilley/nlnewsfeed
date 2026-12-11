@@ -239,6 +239,7 @@ body {
 .weather-add:hover { color: var(--text); text-decoration: underline; }
 
 /* ===== Weather warnings ===== */
+.hide-wx-alerts .weather-alerts { display: none; }
 .weather-alerts {
   display: flex;
   flex-direction: column;
