@@ -56,10 +56,10 @@
         <span id="result-count" aria-live="polite"></span>
       </div>
     </div>
-    <nav class="filters search-filters" aria-label="Filter results by source" hidden>
+    <nav class="filters search-filters" aria-label="Show stories from one source">
       <div class="filters-inner">
       {% for source in sources %}
-      <button class="filter-btn" data-source="{{ source.slug }}" aria-pressed="false" hidden><img class="filter-logo" src="logos/{{ source.slug }}.png" alt="" aria-hidden="true"> <span class="filter-text">{{ source.name }}</span></button>
+      <button class="filter-btn" data-source="{{ source.slug }}" aria-pressed="false"><img class="filter-logo" src="logos/{{ source.slug }}.png" alt="" aria-hidden="true"> <span class="filter-text">{{ source.name }}</span></button>
       {% endfor %}
       </div>
     </nav>
@@ -89,7 +89,7 @@
       var countEl = document.getElementById('result-count');
 
       var allArticles = [];
-      var currentQuery = '';
+      var searching = false;   // true once there are words, a date or a picked source
       var debounceTimer = null;
       var PAGE_SIZE = 100;
       var rendered = 0;
@@ -157,7 +157,7 @@
 
       function addOlderArticles(articles) {
         allArticles = allArticles.concat(articles);
-        if (!currentQuery) return;
+        if (!searching) return;
         var matches = articles.filter(matchesQuery);
         filtered = filtered.concat(matches);
         shown = shown.concat(matches.filter(matchesSource));
@@ -165,6 +165,10 @@
         if (isNearBottom()) renderBatch();
         updateStatus();
       }
+
+      // Read the address first, so an outlet picked while the archive loads is kept.
+      readParams();
+      updateSourceButtons();
 
       fetchJson('data/years.json')
         .then(function(yearIndex) {
@@ -175,12 +179,8 @@
           allArticles = articles;
           archiveReady = true;
           loadingEl.hidden = true;
-          readParams();
-          if (searchInput.value.trim() || dateFrom.value || dateTo.value) {
-            applySearch();
-          } else {
-            searchInput.focus();
-          }
+          applySearch();
+          if (!searching) searchInput.focus();
         })
         .catch(function() {
           loadingEl.textContent = 'Failed to load archive.';
@@ -204,22 +204,24 @@
         return !sourceView || a.source_slug === sourceView;
       }
 
-      // Only sources with a story in the results are offered. A picked source
-      // stays in the bar so it can be unpicked even when nothing matches.
+      // Every source is offered until there are words or dates; then only those
+      // with a story in the results. A picked source stays in the bar so it can
+      // be unpicked even when nothing matches.
       function updateSourceButtons() {
+        var narrowed = currentWords.length > 0 || !!fromDay;
         var present = {};
         for (var i = 0; i < filtered.length; i++) present[filtered[i].source_slug] = true;
         var any = false;
         sourceButtons.forEach(function(b) {
           var s = b.getAttribute('data-source');
-          var on = present[s] || s === sourceView;
+          var on = !narrowed || present[s] || s === sourceView;
           b.hidden = !on;
           if (on) any = true;
           b.setAttribute('aria-pressed', s === sourceView ? 'true' : 'false');
           b.classList.toggle('active', s === sourceView);
           b.classList.toggle('dimmed', !!sourceView && s !== sourceView);
         });
-        filterNav.hidden = !currentQuery || !any;
+        filterNav.hidden = !any;
       }
 
       function showResults() {
@@ -234,14 +236,14 @@
         btn.addEventListener('click', function() {
           var s = btn.getAttribute('data-source');
           sourceView = s === sourceView ? '' : s;
-          showResults();
-          updateStatus();
-          writeParams();
+          updateSourceButtons();
+          applySearch();
+          window.scrollTo(0, 0);
         });
       });
 
       function updateStatus() {
-        if (!currentQuery) {
+        if (!searching) {
           countEl.textContent = '';
           emptyEl.hidden = true;
           return;
@@ -268,9 +270,10 @@
         fromDay = a < b ? a : b;
         toDay = a < b ? b : a;
         dateClear.hidden = !fromDay;
-        currentQuery = query || fromDay;
+        currentWords = query ? query.split(/\s+/) : [];
+        searching = !!(query || fromDay || sourceView);
 
-        if (!currentQuery) {
+        if (!searching) {
           filtered = [];
           showResults();
           updateStatus();
@@ -278,7 +281,6 @@
           return;
         }
 
-        currentWords = query ? query.split(/\s+/) : [];
         filtered = allArticles.filter(matchesQuery);
         showResults();
 
@@ -447,7 +449,7 @@
         if (searchInput.value.trim()) p.set('q', searchInput.value.trim());
         if (dateFrom.value) p.set('from', dateFrom.value);
         if (dateTo.value) p.set('to', dateTo.value);
-        if (sourceView && currentQuery) p.set('source', sourceView);
+        if (sourceView) p.set('source', sourceView);
         var qs = p.toString();
         var url = window.location.pathname + (qs ? '?' + qs : '');
         history.replaceState(null, '', url);
