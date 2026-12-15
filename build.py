@@ -220,7 +220,7 @@ def fetch_rss(source):
             link = source["source_url"]
 
         articles.append({
-            "title": entry.get("title", "Untitled").strip(),
+            "title": entry.get("title", "").strip(),
             "link": clean_link(link),
             "published": to_nl_time(published),
             "source_name": source["name"],
@@ -311,6 +311,7 @@ def merge_articles(cached, fresh, sources):
     time is kept; the most recently seen title and summary win, so headline
     edits ("UPDATE: ...") replace the old headline instead of duplicating it.
     The cached archive runs through the same pass, cleaning up older duplicates.
+    Items with a blank headline (e.g. VOCM's syndicated weather alerts) are dropped.
     """
     shared_links = {s["source_url"] for s in sources if s.get("source_url")}
     news_slugs = {s["slug"] for s in sources if s.get("type", "news") == "news"}
@@ -320,6 +321,8 @@ def merge_articles(cached, fresh, sources):
     new_count = collapsed = 0
 
     for is_fresh, article in [(False, a) for a in cached] + [(True, a) for a in fresh]:
+        if not article["title"].strip():
+            continue
         lkey = _link_key(article, shared_links)
         rkey = _repost_key(article, news_slugs)
         match = by_link.get(lkey)
