@@ -285341,7 +285341,7 @@
     "published": "2026-12-12T07:43:41-03:30",
     "source_name": "Town of Grand Falls-Windsor",
     "source_slug": "grandfallswindsor",
-    "summary": "The Town of Grand Falls-Windsor would like to notify residents that there is a traffic light outage at the intersection...\nSource"
+    "summary": "*UPDATE (December 16, 9:30 AM): The traffic lights at Harris Avenue and Brown Avenue remain out of service after sustaining...\nSource"
   },
   {
     "title": "Suspicious Emails Making Rounds Regarding Traffic Court",
@@ -287142,5 +287142,21 @@
     "source_name": "VOCM",
     "source_slug": "vocm",
     "summary": "Memorial is looking for a three-year rolling budget from government going forward to better allow the university to plan and budget its operations. Pr..."
+  },
+  {
+    "title": "Provincial Government Increasing Winter Fuel Subsidy for Northern and Isolated Communities to $1.7 Million",
+    "link": "https://www.gov.nl.ca/releases/2026/exec/1216n01/",
+    "published": "2026-12-16T10:10:22-03:30",
+    "source_name": "GovNL Releases",
+    "source_slug": "govnl",
+    "summary": "Executive CouncilFinanceLabrador Affairs"
+  },
+  {
+    "title": "\u2018Report. Don\u2019t Repost\u2019 Campaign Aims to Help Youth Avoid Harmful Online Activity",
+    "link": "https://vocm.com/2026/12/16/320021/",
+    "published": "2026-12-16T10:08:08-03:30",
+    "source_name": "VOCM",
+    "source_slug": "vocm",
+    "summary": "Report. Don't repost (VOCM News)"
   }
 ]
