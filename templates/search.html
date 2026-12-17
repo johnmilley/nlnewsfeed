@@ -348,6 +348,9 @@
         return snippet;
       }
 
+      var paywalledSlugs = {{ paywalled | list | tojson }};
+      var PAYWALL_MARK = '<svg class="paywall-mark" width="11" height="11" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Subscription required"><title>Subscription required</title><path d="M8 1a3 3 0 0 0-3 3v3H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm2 6H6V4a2 2 0 1 1 4 0v3z"/></svg>';
+
       function createRow(a) {
         var row = document.createElement('article');
         row.className = 'article-row';
@@ -378,6 +381,10 @@
         link.textContent = a.title;
         if (visitedSet.has(link.href)) link.classList.add('visited');
         content.appendChild(link);
+        if (paywalledSlugs.indexOf(a.source_slug) !== -1) {
+          content.appendChild(document.createTextNode(' '));
+          content.insertAdjacentHTML('beforeend', PAYWALL_MARK);
+        }
 
         var snippet = buildSnippet(a.summary || '', currentWords.join(' '));
         if (snippet) {

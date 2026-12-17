@@ -80,7 +80,7 @@
     <article class="article-row" data-source="{{ article.source_slug }}" role="article">
       <time class="article-time" datetime="{{ article.published.isoformat() }}">{{ article.published.strftime('%I:%M%p').lstrip('0').lower() }}</time>
       <img class="source-logo" src="logos/{{ article.source_slug }}.png" alt="{{ article.source_name }}" title="{{ article.source_name }}">
-      <span class="article-title"><a href="{{ article.link }}">{{ article.title }}</a></span>
+      <span class="article-title"><a href="{{ article.link }}">{{ article.title }}</a>{% if article.source_slug in paywalled %} <svg class="paywall-mark" width="11" height="11" viewBox="0 0 16 16" fill="currentColor" role="img" aria-label="Subscription required"><title>Subscription required</title><path d="M8 1a3 3 0 0 0-3 3v3H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm2 6H6V4a2 2 0 1 1 4 0v3z"/></svg>{% endif %}</span>
     </article>
     {% endfor %}
     </div>
@@ -178,6 +178,7 @@
       var enabledSources = stored ? JSON.parse(stored) : defaultSlugs.slice();
       var sourceNames = {};
       var sourceTypes = {};
+      var paywalledSlugs = {{ paywalled | list | tojson }};
       {% for source in sources %}sourceNames['{{ source.slug }}'] = {{ source.name | tojson }};
       sourceTypes['{{ source.slug }}'] = '{{ source.type or "news" }}';
       {% endfor %}
@@ -254,6 +255,12 @@
           var span = document.createElement('span');
           span.textContent = sourceNames[slug];
           btn.appendChild(span);
+          if (paywalledSlugs.indexOf(slug) !== -1) {
+            var sub = document.createElement('span');
+            sub.className = 'source-pick-note';
+            sub.textContent = 'subscription';
+            btn.appendChild(sub);
+          }
           var check = document.createElement('span');
           check.className = 'source-pick-check';
           check.textContent = isOn ? '\u2713' : '';

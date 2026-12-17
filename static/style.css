@@ -713,6 +713,8 @@ main {
 }
 .article-title a:hover, .article-link:hover { color: var(--link-hover); }
 .article-title a.visited, .article-link.visited { color: var(--text-faint); }
+.paywall-mark { color: var(--text-faint); vertical-align: -0.05em; margin-left: 0.15em; flex-shrink: 0; }
+.source-pick-note { font-family: var(--sans); font-size: 0.68rem; color: var(--text-faint); margin-left: 0.4em; }
 
 .article-link {
   font-family: var(--serif);

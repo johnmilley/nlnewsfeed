@@ -28,7 +28,8 @@ There are no tests.
 2. Loads the article archive from `data/articles.json` (the running cache, committed to the repo).
 3. Fetches fresh items: RSS via `feedparser`/`requests`; `scrape_url` sources are HTML-scraped
    with BeautifulSoup (GovNL releases); `wp_api_url` sources use the WordPress REST API, for
-   sites that have turned off RSS (The Telegram, slug `saltwire`: SaltWire closed Nov 2026).
+   sites that have turned off RSS (The Telegram, slug `saltwire`: SaltWire closed Nov 2026; categories are NL news, politics,
+   local business, Corner Brook and rural NL).
 4. Normalizes each article to `title, link, published, source_name, source_slug, summary`.
 5. Converts timestamps to Newfoundland time (`zoneinfo` America/St_Johns, in `to_nl_time`).
    Sources are fetched in parallel; links that aren't http(s) become `#`.
@@ -60,7 +61,8 @@ public repo or served by the site. Usage is in the docstring at the top of `arch
 
 **Adding a news source**: add an entry to `sources.json` with `name`, `slug`, `feed_url`
 (or `scrape_url` / `wp_api_url` for the special cases), and a `type`
-(`news`, `blog`, `podcast`, `government`, `institution`, `municipal`). Place a matching
+(`news`, `blog`, `podcast`, `government`, `institution`, `municipal`). `"paywall": true` puts a
+small lock after that source's headlines and "subscription" beside it in the source picker. Place a matching
 logo at `static/logos/<slug>.png`. `type` drives grouping in the source picker. On first load, `news` sources
 are enabled unless the entry sets `"default": false`; other types are enabled only with `"default": true`.
 
