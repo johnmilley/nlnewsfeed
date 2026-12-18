@@ -486,8 +486,7 @@ def build_site(articles, sources, health):
     articles_by_date = [(label, list(group)) for label, group in
                         groupby(recent, key=lambda a: a["published"].strftime("%A, %B %-d"))]
 
-    paywalled = {s["slug"] for s in sources if s.get("paywall")}
-    context = {"sources": sources, "paywalled": paywalled, "css_hash": css_hash, "cf_analytics_token": CF_ANALYTICS_TOKEN}
+    context = {"sources": sources, "css_hash": css_hash, "cf_analytics_token": CF_ANALYTICS_TOKEN}
 
     os.makedirs("output", exist_ok=True)
     pages = {
