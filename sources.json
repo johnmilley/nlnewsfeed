@@ -5,6 +5,7 @@
   { "name": "Shoreline", "slug": "shoreline", "feed_url": "https://theshoreline.ca/feed/", "type": "news", "default": false },
   { "name": "The Independent", "slug": "independent", "feed_url": "https://theindependent.ca/feed/", "type": "news" },
   { "name": "VOCM", "slug": "vocm", "feed_url": "https://vocm.com/feed/", "type": "news" },
+  { "name": "BayFM", "slug": "bayfm", "feed_url": "https://www.bayfm.ca/category/local-news/feed/", "type": "news", "default": false },
   { "name": "The Muse", "slug": "themuse", "feed_url": "https://themuse.ca/feed/", "type": "news", "default": false },
   { "name": "The Signal", "slug": "thesignal", "feed_url": "https://www.cbc.ca/podcasting/includes/crosstalk.xml", "type": "podcast", "source_url": "https://www.cbc.ca/listen/live-radio/1-89-thesignal" },
   { "name": "The Honourable and The Hack", "slug": "honourableandhack", "feed_url": "https://anchor.fm/s/10d4b5bc8/podcast/rss", "type": "podcast", "default": true },
