@@ -290509,7 +290509,7 @@
     "published": "2026-12-22T13:00:40-03:30",
     "source_name": "VOCM",
     "source_slug": "vocm",
-    "summary": "A person attempts to dig their car out during an intense winter storm (VOCM News)"
+    "summary": "One driver trying to dig out after getting stuck during Monday's blizzard (VOCM News)"
   },
   {
     "title": "Not quite a Disney Christmas",
@@ -290566,5 +290566,29 @@
     "source_name": "VOCM",
     "source_slug": "vocm",
     "summary": "(via Murray's Garden Centre, PC-SP)"
+  },
+  {
+    "title": "Two men charged with first-degree murder in Nain",
+    "link": "https://ntv.ca/news/two-men-charged-with-first-degree-murder-in-nain/",
+    "published": "2026-12-22T14:23:55-03:30",
+    "source_name": "NTV",
+    "source_slug": "ntv",
+    "summary": "Nain RCMP have laid first-degree murder charges following the death of a man early Friday morning. Police responded to a report of a person in medical distress. The victim was later pronounced"
+  },
+  {
+    "title": "LIFTED \u2013 Precautionary Boil Water Advisory",
+    "link": "https://www.cornerbrook.com/2026/12/lifted-precautionary-boil-water-advisory-3/",
+    "published": "2026-12-22T14:19:19-03:30",
+    "source_name": "City of Corner Brook",
+    "source_slug": "cornerbrook",
+    "summary": "The Precautionary Boil Water Advisory that was issued on December 14, 2026 by the City of Corner Brook has been lifted for the following addresses: \u2013 Wheelers Road # 124 \u2026"
+  },
+  {
+    "title": "City Holiday Hours and Service Updates",
+    "link": "https://www.stjohns.ca/news/posts/city-holiday-hours-and-service-updates/",
+    "published": "2026-12-22T08:30:00-03:30",
+    "source_name": "City of St. John's",
+    "source_slug": "stjohns",
+    "summary": ""
   }
 ]
