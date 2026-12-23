@@ -292149,7 +292149,7 @@
     "published": "2026-12-23T07:06:36-03:30",
     "source_name": "CBC",
     "source_slug": "cbc",
-    "summary": "Two days after high winds and blowing snow tore through the Avalon Peninsula, hundreds remain without power."
+    "summary": "Two days after high winds and blowing snow tore through the Avalon Peninsula, a few thousand remain without power."
   },
   {
     "title": "RCMP, Crews Working to Remove Truck Near Stephenville",
@@ -292374,5 +292374,13 @@
     "source_name": "VOCM",
     "source_slug": "vocm",
     "summary": "(VOCM News)"
+  },
+  {
+    "title": "Bay St. George RCMP respond to theft at local grocery store, wanted man arrested",
+    "link": "https://ntv.ca/news/bay-st-george-rcmp-respond-to-theft-at-local-grocery-store-wanted-man-arrested/",
+    "published": "2026-12-23T14:57:51-03:30",
+    "source_name": "NTV",
+    "source_slug": "ntv",
+    "summary": "Bay St. George RCMP arrested a 50-year-old man on Tuesday evening after they responded to a reported theft from a local grocery store and confirmed the man was in breach of his court-imposed"
   }
 ]
