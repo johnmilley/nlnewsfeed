@@ -292941,7 +292941,7 @@
     "published": "2026-12-24T11:27:11-03:30",
     "source_name": "VOCM",
     "source_slug": "vocm",
-    "summary": "Issued: 10:57 a.m. AST Thursday 24 December 2026In effect for: Red Bay to L'Anse-au-ClairHeavy rain is expected. The ground has a reduced ability to a..."
+    "summary": "Issued: 3:52 p.m. AST Thursday 24 December 2026In effect for: Red Bay to L'Anse-au-ClairHeavy rain is expected. The ground has a reduced ability to ab..."
   },
   {
     "title": "Yellow Warning \u2013 Freezing Rain in effect. Labrador City and Wabush",
@@ -292960,12 +292960,12 @@
     "summary": "Issued: 10:55 a.m. AST Thursday 24 December 2026In effect for: Nain and vicinityA wintry mix followed by rain and mild temperatures expected over Chri..."
   },
   {
-    "title": "Special Weather Statement ended. Channel-Port aux Basques and vicinity",
+    "title": "Special Weather Statement ended. Burin Peninsula",
     "link": "https://vocm.com/2026/12/24/special-weather-statement-in-effect-deer-lake-humber-valley/",
     "published": "2026-12-24T10:52:24-03:30",
     "source_name": "VOCM",
     "source_slug": "vocm",
-    "summary": "Issued: 5:13 a.m. NST Thursday 24 December 2026In effect for: Channel-Port aux Basques and vicinity"
+    "summary": "Issued: 3:53 p.m. NST Thursday 24 December 2026In effect for: Burin Peninsula"
   },
   {
     "title": "Orange Warning \u2013 Rainfall in effect. Channel-Port aux Basques and vicinity",
@@ -293046,5 +293046,13 @@
     "source_name": "CBC",
     "source_slug": "cbc",
     "summary": "The CBC\u2019s Madison Taylor sits down with the man in red as he gets ready to make his annual trip to households all across the world, including this province. He says years of practice, and some magic,"
+  },
+  {
+    "title": "Christmas Eve Storms Disrupt Thousands of Flights Across the US",
+    "link": "https://vocm.com/2026/12/24/christmas-eve-storms-disrupt-thousands-of-flights-across-the-us/",
+    "published": "2026-12-24T15:50:50-03:30",
+    "source_name": "VOCM",
+    "source_slug": "vocm",
+    "summary": "Severe weather disrupted Christmas Eve travel across the United States on Thursday, December 24, causing thousands of flight delays and cancellations,..."
   }
 ]
