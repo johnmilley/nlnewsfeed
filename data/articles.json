@@ -292952,12 +292952,12 @@
     "summary": "Issued: 7:20 p.m. AST Thursday 24 December 2026In effect for: Labrador City and WabushFreezing rain is no longer expected."
   },
   {
-    "title": "Special Weather Statement in effect. Nain and vicinity",
+    "title": "Special Weather Statement ended. Nain and vicinity",
     "link": "https://vocm.com/2026/12/24/special-weather-statement-in-effect-cartwright-to-black-tickle/",
     "published": "2026-12-24T11:25:09-03:30",
     "source_name": "VOCM",
     "source_slug": "vocm",
-    "summary": "Issued: 9:57 p.m. AST Thursday 24 December 2026In effect for: Nain and vicinityA wintry mix followed by rain and mild temperatures are expected over C..."
+    "summary": "Issued: 5:19 a.m. AST Friday 25 December 2026In effect for: Nain and vicinity"
   },
   {
     "title": "Special Weather Statement in effect. Deer Lake \u2013 Humber Valley",
@@ -293166,5 +293166,29 @@
     "source_name": "The Telegram",
     "source_slug": "saltwire",
     "summary": "Const. Michael Jacobs was charged following SIRT investigation into a 2024 collision in Kippens"
+  },
+  {
+    "title": "Yellow Warning \u2013 Wind in effect. Northern Peninsula East",
+    "link": "https://vocm.com/2026/12/25/yellow-warning-wind-in-effect-northern-peninsula-east/",
+    "published": "2026-12-25T05:44:49-03:30",
+    "source_name": "VOCM",
+    "source_slug": "vocm",
+    "summary": "Issued: 5:44 a.m. NST Friday 25 December 2026In effect for: Northern Peninsula EastDamaging winds are expected.Maximum wind gusts: southwesterly 80 km..."
+  },
+  {
+    "title": "Yellow Warning \u2013 Wind in effect. Grand Falls-Windsor and vicinity",
+    "link": "https://vocm.com/2026/12/25/yellow-warning-wind-in-effect-deer-lake-humber-valley/",
+    "published": "2026-12-25T05:41:53-03:30",
+    "source_name": "VOCM",
+    "source_slug": "vocm",
+    "summary": "Issued: 5:41 a.m. NST Friday 25 December 2026In effect for: Grand Falls-Windsor and vicinityDamaging winds are expected.Locations: central and parts o..."
+  },
+  {
+    "title": "Yellow Warning \u2013 Wind in effect. Avalon Peninsula Southwest",
+    "link": "https://vocm.com/2026/12/25/yellow-warning-wind-in-effect-bonavista-peninsula/",
+    "published": "2026-12-25T05:41:19-03:30",
+    "source_name": "VOCM",
+    "source_slug": "vocm",
+    "summary": "Issued: 5:41 a.m. NST Friday 25 December 2026In effect for: Avalon Peninsula SouthwestDamaging winds are expected.Locations: southeastern Newfoundland..."
   }
 ]
