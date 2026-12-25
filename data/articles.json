@@ -292941,7 +292941,7 @@
     "published": "2026-12-24T11:27:11-03:30",
     "source_name": "VOCM",
     "source_slug": "vocm",
-    "summary": "Issued: 9:49 p.m. AST Thursday 24 December 2026In effect for: Red Bay to L'Anse-au-ClairHeavy rain is expected. The ground has a reduced ability to ab..."
+    "summary": "Issued: 5:22 a.m. AST Friday 25 December 2026In effect for: Red Bay to L'Anse-au-ClairHeavy rain is expected. The ground has a reduced ability to abso..."
   },
   {
     "title": "Yellow Warning \u2013 Freezing Rain ended. Labrador City and Wabush",
@@ -292952,12 +292952,12 @@
     "summary": "Issued: 7:20 p.m. AST Thursday 24 December 2026In effect for: Labrador City and WabushFreezing rain is no longer expected."
   },
   {
-    "title": "Special Weather Statement ended. Nain and vicinity",
+    "title": "Special Weather Statement ended. Upper Lake Melville",
     "link": "https://vocm.com/2026/12/24/special-weather-statement-in-effect-cartwright-to-black-tickle/",
     "published": "2026-12-24T11:25:09-03:30",
     "source_name": "VOCM",
     "source_slug": "vocm",
-    "summary": "Issued: 5:19 a.m. AST Friday 25 December 2026In effect for: Nain and vicinity"
+    "summary": "Issued: 5:19 a.m. AST Friday 25 December 2026In effect for: Upper Lake Melville"
   },
   {
     "title": "Special Weather Statement in effect. Deer Lake \u2013 Humber Valley",
@@ -293190,5 +293190,37 @@
     "source_name": "VOCM",
     "source_slug": "vocm",
     "summary": "Issued: 5:41 a.m. NST Friday 25 December 2026In effect for: Avalon Peninsula SouthwestDamaging winds are expected.Locations: southeastern Newfoundland..."
+  },
+  {
+    "title": "This non-profit delivers holiday food hampers, stockings to seniors to meet a growing need",
+    "link": "https://www.cbc.ca/news/canada/newfoundland-labrador/holiday-food-hampers-9.7473264?cmp=rss",
+    "published": "2026-12-25T06:00:00-03:30",
+    "source_name": "CBC",
+    "source_slug": "cbc",
+    "summary": "This holiday season, Connections for Seniors delivered stockings and food hampers to around 350 households, according to founder and CEO Mohamed Abdallah."
+  },
+  {
+    "title": "Pianist Alla Melnychuk celebrates a Ukrainian Canadian Christmas",
+    "link": "https://www.cbc.ca/news/canada/newfoundland-labrador/pianist-alla-melnychuk-celebrates-a-ukrainian-canadian-christmas-9.7458168?cmp=rss",
+    "published": "2026-12-25T06:00:00-03:30",
+    "source_name": "CBC",
+    "source_slug": "cbc",
+    "summary": "One of the first refugees to arrive in Newfoundland after the Russian invasion of Ukraine, Melnychuk has lived in St. John\u2019s since 2022. She performs with three choirs and two duos, along with"
+  },
+  {
+    "title": "A Christmas tree was once an event, not just a decoration",
+    "link": "https://www.cbc.ca/news/canada/newfoundland-labrador/christmas-tree-decoration-9.7462109?cmp=rss",
+    "published": "2026-12-25T06:00:00-03:30",
+    "source_name": "CBC",
+    "source_slug": "cbc",
+    "summary": "Until the mid-20th century, though, Christmas trees were as much an event as a decoration, and it was common to talk about \u201cholding a Christmas tree\u201d the way you would talk about holding a party."
+  },
+  {
+    "title": "Orange Warning \u2013 Freezing Rain in effect. Nain and vicinity",
+    "link": "https://vocm.com/2026/12/25/orange-warning-freezing-rain-in-effect-nain-and-vicinity/",
+    "published": "2026-12-25T05:51:55-03:30",
+    "source_name": "VOCM",
+    "source_slug": "vocm",
+    "summary": "Issued: 5:21 a.m. AST Friday 25 December 2026In effect for: Nain and vicinityA long duration freezing rain event is expected.Locations: Nain.Freezing ..."
   }
 ]
